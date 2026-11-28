@@ -5,7 +5,7 @@
     shellWrapperName = "y";
     theme.flavor.dark = "everforest-medium";
     flavors."everforest-medium" = ../../../dotfiles/yazi/flavors/everforest-medium;
-    settings.manager.ratio = [
+    settings.mgr.ratio = [
       2
       5
       5

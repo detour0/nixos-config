@@ -26,7 +26,7 @@ return {
 			lua = { "stylua" },
 			python = { "ruff_organize_imports", "ruff_format" },
 			nix = { "nixfmt" },
-			go = { "goimports", "gofmt" },
+			go = { "goimports" },
 			yaml = { "yamlfmt" },
 			sql = { "sqlfluff" },
 

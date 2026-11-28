@@ -14,7 +14,6 @@
     syntaxHighlighting.enable = true;
 
     history = {
-      append = true;
       expireDuplicatesFirst = true;
       findNoDups = true;
       ignoreAllDups = true;
@@ -26,14 +25,7 @@
       size = 10000;
     };
 
-    historySubstringSearch = {
-      enable = true;
-      # searchDownKey = "";
-      # searchUpKey = "";
-    };
-
-    shellAliases = {
-    };
+    historySubstringSearch.enable = true;
 
     completionInit = ''
       zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'

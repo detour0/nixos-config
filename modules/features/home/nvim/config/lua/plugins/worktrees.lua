@@ -3,52 +3,64 @@ local v = vim
 -- Agent task worktrees: ~/workspace/.worktrees/<task>/<repo> (rules in ~/workspace/home/AGENTS.md)
 local root = v.fs.normalize("~/workspace/.worktrees")
 
+-- Starts git at once; the returned function waits for it and gives its output ("" on failure)
 local function git(dir, args)
-	local out = v.system(v.list_extend({ "git", "-C", dir }, args), { text = true }):wait()
-	return out.code == 0 and v.trim(out.stdout) or ""
+	local job = v.system(v.list_extend({ "git", "-C", dir }, args), { text = true })
+	return function()
+		local out = job:wait()
+		return out.code == 0 and v.trim(out.stdout) or ""
+	end
 end
 
 local function count(lines)
 	return lines == "" and 0 or #v.split(lines, "\n")
 end
 
--- Where the task branch left main. The working tree against it is everything the task changed, committed or
--- not, without what other sessions merged into main since.
+-- Where the task branch left origin/main (tasks start there; the local main lags behind). The working tree
+-- against it is everything the task changed, committed or not, without what other sessions merged since.
 local function base(dir)
-	local sha = git(dir, { "merge-base", "main", "HEAD" })
+	local sha = git(dir, { "merge-base", "origin/main", "HEAD" })()
 	return sha ~= "" and sha or "HEAD"
 end
 
 local function items()
-	local list = {}
+	-- Start every worktree's git calls first, so they run side by side
+	local jobs = {}
 	for _, dir in ipairs(v.fn.glob(root .. "/*/*", false, true)) do
 		if v.uv.fs_stat(dir .. "/.git") then
-			local task, repo = dir:match("([^/]+)/([^/]+)$")
-			local status = git(dir, { "status", "--short" })
-			local log = git(dir, { "log", "--oneline", "main..HEAD" })
-			local stat = git(dir, { "diff", "--stat", base(dir) })
-			list[#list + 1] = {
-				text = task .. " " .. repo,
-				task = task,
-				repo = repo,
+			jobs[#jobs + 1] = {
 				dir = dir,
-				changed = count(status),
-				commits = count(log),
-				preview = {
-					text = table.concat({
-						"Uncommitted:",
-						status ~= "" and status or "  none",
-						"",
-						"Commits since main:",
-						log ~= "" and log or "  none",
-						"",
-						"Against main (merge base):",
-						stat ~= "" and stat or "  no changes",
-					}, "\n"),
-					ft = "git",
-				},
+				status = git(dir, { "status", "--short" }),
+				log = git(dir, { "log", "--oneline", "origin/main..HEAD" }),
+				stat = git(dir, { "diff", "--stat", "--merge-base", "origin/main" }),
 			}
 		end
+	end
+	local list = {}
+	for _, job in ipairs(jobs) do
+		local task, repo = job.dir:match("([^/]+)/([^/]+)$")
+		local status, log, stat = job.status(), job.log(), job.stat()
+		list[#list + 1] = {
+			text = task .. " " .. repo,
+			task = task,
+			repo = repo,
+			dir = job.dir,
+			changed = count(status),
+			commits = count(log),
+			preview = {
+				text = table.concat({
+					"Uncommitted:",
+					status ~= "" and status or "  none",
+					"",
+					"Commits since main:",
+					log ~= "" and log or "  none",
+					"",
+					"Against main (merge base):",
+					stat ~= "" and stat or "  no changes",
+				}, "\n"),
+				ft = "git",
+			},
+		}
 	end
 	return list
 end

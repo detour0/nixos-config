@@ -1,14 +1,17 @@
 { pkgs, ... }:
 {
-  home.packages = [ pkgs.xsel ]; # yank dependency
   programs = {
     tmux = {
       enable = true;
       mouse = true;
+      baseIndex = 1;
       plugins = with pkgs.tmuxPlugins; [
         sensible
-        vim-tmux-navigator
-        power-theme
+        {
+          # Read when the plugin loads, so it must come before it (extraConfig below runs after the plugins)
+          plugin = power-theme;
+          extraConfig = "set -g @tmux_power_theme 'forest'";
+        }
         yank
       ];
 
@@ -17,30 +20,18 @@
         bind -n M-H previous-window
         bind -n M-L next-window
 
-        # Use Ctrl + h/j/k/l to move between panes
-        bind -n C-h select-pane -L
-        bind -n C-j select-pane -D
-        bind -n C-k select-pane -U
-        bind -n C-l select-pane -R
-
-        # Start windows and panes at 1, not 0
-        set -g base-index 1
-        set -g pane-base-index 1
-        set-window-option -g pane-base-index 1
         set-option -g renumber-windows on
 
-        # set vi-mode
+        # vi keys in copy mode (keyMode = "vi" would switch the command prompt to vi keys too)
         set-window-option -g mode-keys vi
-        # keybindings for copying
+
+        # keybindings for copying (y: tmux-yank copies to the system clipboard)
         bind-key -T copy-mode-vi v send-keys -X begin-selection
         bind-key -T copy-mode-vi C-v send-keys -X rectangle-toggle
-        bind-key -T copy-mode-vi y send-keys -X copy-selection-and-cancel
 
         # Split pane in cwd
         bind '"' split-window -v -c "#{pane_current_path}"
         bind % split-window -h -c "#{pane_current_path}"
-
-        set -g @tmux_power_theme 'forest'
       '';
     };
   };

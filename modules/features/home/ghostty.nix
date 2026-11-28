@@ -19,58 +19,41 @@
       gtk-wide-tabs = false;
       gtk-toolbar-style = "flat";
       gtk-custom-css = "${pkgs.writeText "ghostty-tabs.css" ''
-
         /* WezTerm retro tab bar look: flat #333 bar, compact monospace tabs, active tab black */
+        tabbar, tabbar * { border-radius: 0; outline: none; box-shadow: none; }
         tabbar, tabbar > revealer > box {
           min-height: 0;
           padding: 0;
           margin: 0;
           background: #333333;
-          box-shadow: none;
           border: none;
         }
-        tabbar tabbox { padding: 0; margin: 0; }
+        tabbar tabbox, tabbar tabboxchild, tabbar .box { min-height: 0; padding: 0; margin: 0; }
+        tabbar revealer { min-height: 0; }
+        tabbar .start-action, tabbar .end-action { padding: 0; margin: 0; }
         tabbar tab {
           min-height: 0;
           min-width: 0;
-          padding: 0px 8px;
-          margin: 0;
-          border-radius: 0;
+          /* little side padding around the title */
+          padding: 0 2px;
+          /* libadwaita gives every tab a fixed ~215 px slot; the right margin hides the padding saved above,
+             so the tab gets narrower while the title keeps its length */
+          margin: 0 12px 0 0;
           background: transparent;
           color: #808080;
           font-family: "JetBrains Mono";
           font-size: 12pt;
         }
-        tabbar, tabbar * { border-radius: 0; outline: none; box-shadow: none; }
-        tabbar tabbox, tabbar tabboxchild, tabbar .box { padding: 0; margin: 0; }
-        /* close button only on hover, like WezTerm */
-        tabbar tab:not(:hover) button.tab-close-button { opacity: 0; }
         tabbar tab:selected { background: #000000; color: #c0c0c0; }
         tabbar tab:hover:not(:selected) { background: #3c3c3c; }
         tabbar tab label { margin: 0; padding: 0; }
-        tabbar button {
-          min-height: 0;
-          min-width: 0;
-          padding: 0 0px;
-          margin: 0;
-          border-radius: 0;
-          color: #808080;
-        }
-        tabbar tab button.tab-close-button { padding: 0; margin: 0; }
-        tabbar .start-action, tabbar .end-action { padding: 0; margin: 0; }
-              
+        tabbar button { min-height: 0; min-width: 0; padding: 0; margin: 0; color: #808080; }
         /* compact: shrink the close/indicator icons that set the tab height */
-        tabbar tabbox, tabbar tabboxchild, tabbar tab, tabbar .box, tabbar revealer { min-height: 0; }
         tabbar tab button, tabbar tab image, tabbar tab .tab-close-button, tabbar tab .tab-indicator {
           min-height: 0; min-width: 0; padding: 0; margin: 0; -gtk-icon-size: 10px;
         }
-        tabbar tab { padding-top: 0; padding-bottom: 0; }
-        /* little side padding around the title */
-        tabbar tab { padding: 0 2px; }
-        tabbar tab .tab-close-button, tabbar tab .tab-indicator { margin: 0; padding: 0; }
-        /* libadwaita gives every tab a fixed ~215 px slot; the margin hides the padding saved above,
-           so the tab gets narrower while the title keeps its length */
-        tabbar tab { margin-right: 12px; }
+        /* close button only on hover, like WezTerm */
+        tabbar tab:not(:hover) button.tab-close-button { opacity: 0; }
       ''}";
       # wezterm: ctrl+shift+<n> jumps to tab n (ghostty's default is alt+<n>), 9 = last tab
       keybind =
