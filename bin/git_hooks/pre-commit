@@ -16,10 +16,17 @@ check_inline_values() {
   done
 }
 
-# nixos-config only: system.stateVersion is pinned per host and never changes.
+# nixos-config only: the stateVersion values (system.stateVersion per host, stateVersionH in flake.nix) never change.
+# Compares the values of the whole tree, HEAD against the index: moving or renaming code passes, a changed or
+# dropped value fails.
 check_state_version() {
-  git diff --cached -U0 --no-color --diff-filter=M -- '*.nix' | grep -E '^-' | grep -vE '^--- ' | grep -q stateVersion || return 0
-  fail state-version "the staged change edits a stateVersion line" "never change system.stateVersion; undo that line"
+  local re='stateVersion[[:alnum:]]*[[:space:]]*=[[:space:]]*"[^"]*"' gone
+  git rev-parse -q --verify HEAD >/dev/null || return 0
+  gone=$(comm -23 \
+    <(git grep -hoE "$re" HEAD -- '*.nix' | tr -d ' \t' | sort) \
+    <(git grep --cached -hoE "$re" -- '*.nix' | tr -d ' \t' | sort) | paste -sd ' ')
+  [ -z "$gone" ] || fail state-version "the staged change changes or drops: $gone" \
+    "never change system.stateVersion or stateVersionH; undo that"
 }
 
 # nixos-config only: dotfiles stay store copies: live = true links them into the main checkout from whatever checkout you build.
