@@ -55,7 +55,8 @@ devshell() {
   [ "${HOOKS_DEVSHELL:-}" != "$root" ] || return 0
   [ -f "$root/flake.nix" ] && command -v nix >/dev/null && nix store info >/dev/null 2>&1 || return 0
   # nix's git fetcher must not see git's GIT_* variables (GIT_DIR, GIT_INDEX_FILE, ...); only the nix call loses them.
-  for v in $(compgen -e | grep '^GIT_'); do unset+=(-u "$v"); done
+  # git lists them itself (compgen is missing in the dev shell's non-interactive bash).
+  for v in $(git rev-parse --local-env-vars); do unset+=(-u "$v"); done
   local env
   if ! env=$(env "${unset[@]}" nix print-dev-env --option warn-dirty false "$root"); then
     fail devshell "the dev shell of flake.nix doesn't evaluate (above)" "fix flake.nix; --no-verify only if this failure is expected and intended (e.g. a commit that fixes flake.nix itself)"
