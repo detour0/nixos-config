@@ -8,7 +8,10 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-secrets.url = "git+ssh://forgejo/homelab/nix-secrets.git";
+    nix-secrets = {
+      url = "git+ssh://forgejo/homelab/nix-secrets.git";
+      inputs.nixpkgs.follows = "nixpkgs"; # only its dev shell uses it
+    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
