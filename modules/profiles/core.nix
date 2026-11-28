@@ -102,13 +102,6 @@ in
         };
       };
 
-      # Servers pull the private secrets repo with their read-only key
-      programs.ssh.extraConfig = mkIf sshServer ''
-        Host github.com
-          IdentityFile /var/lib/ssh_automation/id_ed25519_read
-          IdentitiesOnly yes
-      '';
-
       users.users = {
         root.openssh.authorizedKeys.keys = optional sshServer cfg.ssh.rootKeyPub;
       }

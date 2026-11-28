@@ -9,8 +9,11 @@ DOC:
       github read/write, connecting to server-user account.
     - Host-ssh key is for sops decrypting only
   - Server:
-    - Only key for accessing private github 'Nix-secrets' repo.
+    - No keys of its own; deploy-rs copies finished builds, so it never fetches nix-secrets.
     - Public admin keys are written in authorized key files for root and user.
+
+- NetBird: setup keys aren't wired (`modules/features/netbird.nix`). Join each host once by hand:
+  `netbird-wt0 up --setup-key ...`
 
 - Stuff so obvious, nobody tells you:
   - Run 'nix-collect-garbage -d' as 'sudo', then rebuild the system to remove previous generations
@@ -30,15 +33,3 @@ Firefox:
 - addon permissions need to be set manually
 - ublock lists need to be set manually
 - sync needs to be logged in manually
-
-dep:
-
-Gnome:
-
-- keybindings conflict when switchen workspace
-  -> <super + v>
-
-KDE Plasma:
-
-- workspace shortcuts need to be set manually
-- splash screen is not disabled

@@ -67,7 +67,7 @@ in
         limits_config = {
           reject_old_samples = true;
           reject_old_samples_max_age = "168h";
-          retention_period = "1488"; # 62 days
+          retention_period = "1488h"; # 62 days
         };
 
         compactor = {

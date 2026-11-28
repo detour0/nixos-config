@@ -2,7 +2,6 @@
 
 let
   inherit (lib)
-    mkEnableOption
     mkIf
     mkOption
     mkProfileOptions
@@ -19,7 +18,6 @@ in
   ];
 
   options.profile.monitor = mkProfileOptions config "Monitor stack graf/prom/loki" {
-    localhost = mkEnableOption "Monitor stack on same host";
     listenAddress = mkOption {
       type = types.str;
       default = localhost;
@@ -32,14 +30,8 @@ in
         enable = true;
         inherit (cfg) listenAddress;
       };
-      prometheus = {
-        enable = true;
-        listenAddress = mkIf cfg.localhost localhost;
-      };
-      loki = {
-        enable = false;
-        listenAddress = mkIf cfg.localhost localhost;
-      };
+      prometheus.enable = true;
+      loki.enable = false;
     };
   };
 }

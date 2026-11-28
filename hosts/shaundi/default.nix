@@ -39,6 +39,12 @@ in
     setupKeyFile = config.sops.secrets.nb_admin_setup_key.path;
   };
 
+  # Containers may reach services on the host (rootful Docker)
+  networking.firewall.trustedInterfaces = [
+    "docker0"
+    "br-+"
+  ];
+
   profile = {
     core = {
       enable = true;
@@ -88,7 +94,7 @@ in
       ];
       browsers = [
         "firefox"
-        "librewolf" # TODO: implement
+        "librewolf"
         "brave"
       ];
       agent = "hermes";

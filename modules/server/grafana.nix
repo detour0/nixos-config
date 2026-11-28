@@ -46,6 +46,9 @@ in
       };
     };
 
+    # Same NetBird IP race as forgejo (modules/server/forgejo.nix)
+    systemd.services.grafana.serviceConfig.RestartSec = "10s";
+
     services.grafana = {
       enable = true;
 

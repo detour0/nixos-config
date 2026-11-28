@@ -12,7 +12,7 @@ Flake-based NixOS config with home-manager as a NixOS module (nixpkgs 26.05, plu
 
 - **Never apply changes yourself.** No `nixos-rebuild switch|test|boot`, no `deploy`, no `sudo`. Build to
   verify, then tell the user what to run.
-- Never change `system.stateVersion`; it is pinned per host, and home-manager's `home.stateVersion` follows it.
+- Never change `system.stateVersion` (host file) or `stateVersionH` (home-manager's `home.stateVersion`, `flake.nix`); both are pinned per host.
 - Never inline secrets, IPs or keys, and never print decrypted values. They come from
   `inputs.nix-secrets.<...>` (plain values) or sops (`config.sops.secrets.<name>.path`).
 - `nix flake update [input]` only when asked.
@@ -54,7 +54,8 @@ Flake-based NixOS config with home-manager as a NixOS module (nixpkgs 26.05, plu
   rev in `flake.nix` so `nix flake update` never moves it. Upgrading is manual and only when asked: dump first
   (`sudo -u forgejo forgejo dump`), then bump that rev and run `nix flake lock`.
   Its bootstrap step `forgejo` creates
-  `forgeadmin` (site admin) and `dt` (with dt's SSH key) unless they exist. It never syncs; the database is the truth.
+  `forgeadmin` (site admin) and `dt` (with dt's SSH key) unless they exist. It never syncs users; the database is the truth. A changed key in nix-secrets replaces the
+  key the step added before (titled with the user's name); keys added by hand stay. Test: `just test`.
   `forgejo-runner.nix` (`server.forgejoRunners.<name>`): Actions runners on the host's Docker daemon, wrapping the
   upstream `services.forgejo-runner` module (imported from nixpkgs-unstable until 26.11). Offline registration without
   sops: the secret is the instance's fixed `id` (16 hex, sets the UUID) plus 24 random hex that the unit
@@ -66,9 +67,7 @@ Flake-based NixOS config with home-manager as a NixOS module (nixpkgs 26.05, plu
   fetched into the store. The hold-to-talk `bindsym` pair is in `dotfiles/sway/config`.
 - `dotfiles/`, `assets/`: raw config files and wallpapers.
 
-Not wired into any host. Do not use these as examples or fix them in passing: `hosts/zinyak`,
-`hosts/desktop-NixOs`, `modules/features/{nh,tws,gnome,kde-plasma}.nix`, and in `modules/features/home/`:
-`bash.nix`, `fzf.nix`, `git.nix`, `plasma.nix`, `gnome-extensions.nix`, `vscode/`.
+`.old/`: retired hosts, modules and dotfiles, wired into nothing. Ignore it: don't read, use or edit it.
 
 ## Adding things
 
@@ -171,7 +170,6 @@ plain `swaylock` without colour flags. Colours used from Nix (dunst, wlogout) co
   picker (including `vim.ui.select`), start screen, notifications and indent guides are snacks.nvim, the theme
   is everforest.
 - Lua style: tabs, `local v = vim`, stylua formatting, a `desc` on every keymap (which-key shows it).
-- `dotfiles/nvim/` is an old VS Code Neovim config, not this one.
 - A successful build does not put anything live. Do not report a keymap or plugin as tested until the user
   has switched and tried it.
 
@@ -179,6 +177,7 @@ plain `swaylock` without colour flags. Colours used from Nix (dunst, wlogout) co
 
 None of these need root.
 
+- `just test`: VM tests in `tests/` (`legacyPackages.<system>.tests`), minutes each and not part of `nix flake check`.
 - `nix flake check --no-build`: evaluates every host. Needs SSH access to the private `nix-secrets` repo.
 - `nixos-rebuild build --flake .#shaundi`: full build, writes the gitignored `./result`.
 - `nix build .#nixosConfigurations.<host>.config.system.build.toplevel --dry-run`: for the servers.

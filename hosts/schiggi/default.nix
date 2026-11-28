@@ -32,6 +32,11 @@ in
   };
 
   server.postgres.user = dt.name;
+  # The Docker stacks reach postgres on the host (pg_hba: modules/server/postgres.nix)
+  networking.firewall.trustedInterfaces = [
+    "docker0"
+    "br-+"
+  ];
 
   server.forgejo = {
     enable = true;
@@ -52,7 +57,6 @@ in
     monitor = {
       enable = true;
       users = [ dt.name ];
-      localhost = true;
       listenAddress = inputs.nix-secrets.networking.schiggi.netbirdIp;
     };
 

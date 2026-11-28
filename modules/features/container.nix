@@ -85,10 +85,5 @@ in
       ++ optional podman pkgs.podman-compose
       ++ optional docker pkgs.lazydocker
     );
-
-    networking.firewall.trustedInterfaces = mkIf (!cfg.rootless) [
-      "docker0"
-      "br-+"
-    ];
   };
 }

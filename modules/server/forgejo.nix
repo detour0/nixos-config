@@ -77,7 +77,8 @@ let
       # (homelab → team agents), never the rest of the instance.
       create "$agent_name" "$agent_email" --restricted
 
-      # Each user's SSH key, added through the admin API unless Forgejo already has it.
+      # Each user's SSH key, added through the admin API unless Forgejo already has it; a changed key
+      # replaces the one this step added before.
       # Parallel arrays: owner name, public key.
       key_users=("$dt_name" "$agent_name")
       key_keys=("$key" "$agent_key")
@@ -114,11 +115,19 @@ let
         db "DELETE FROM access_token WHERE name = 'nix-bootstrap'"
         token=$(fj admin user generate-access-token --username forgeadmin \
           --token-name nix-bootstrap --scopes write:admin --raw)
+        auth() { printf 'Authorization: token %s\n' "$token"; }
         for i in "''${todo[@]}"; do
           u=''${key_users[$i]}
+          # Replace: the key this step added before carries the user's name as its title (Forgejo
+          # allows a title once per user). Keys added by hand have other titles and stay.
+          for id in $(db "SELECT k.id FROM public_key k JOIN \"user\" u ON u.id = k.owner_id
+            WHERE u.lower_name = lower(:'name') AND k.name = :'name'" -v name="$u"); do
+            curl -q -fsS -X DELETE -H @<(auth) "$api/v1/admin/users/$u/keys/$id"
+            echo "ssh key for $u: old key $id removed"
+          done
           # The header comes from a file descriptor, so the token never shows up in argv (ps)
           jq -n --arg t "$u" --arg k "''${key_keys[$i]}" '{title: $t, key: $k}' |
-            curl -q -fsS -X POST -H @<(printf 'Authorization: token %s\n' "$token") \
+            curl -q -fsS -X POST -H @<(auth) \
               -H 'Content-Type: application/json' --data @- "$api/v1/admin/users/$u/keys" >/dev/null
           echo "ssh key for $u: added"
         done
@@ -184,5 +193,9 @@ in
     # (each of the latter two with its SSH key) unless they exist.
     # Forgejo prints each random password once; it must be changed at first login.
     bootstrap.steps.forgejo = bootstrapStep;
+
+    # listenAddress can be the NetBird IP, which exists only once wt0 is up. Retry every 10 s
+    # instead of every 100 ms, which would hit systemd's start limit and give up for good.
+    systemd.services.forgejo.serviceConfig.RestartSec = "10s";
   };
 }

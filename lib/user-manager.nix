@@ -3,6 +3,7 @@
   lib,
   pkgs,
   inputs,
+  stateVersionH,
   ...
 }:
 let
@@ -14,7 +15,6 @@ let
     ;
 
   cfg = config.myUsers;
-  inherit (config.system) stateVersion;
 
   str = mkOption {
     type = types.str;
@@ -87,7 +87,7 @@ in
         { config, ... }:
         {
           # Both are pinned per host and never change
-          home.stateVersion = stateVersion;
+          home.stateVersion = stateVersionH;
 
           # Files in dotfiles/, by their path in it. Modules use `source`; `live` switches them all:
           #   false: store copies. Edits need a rebuild, and the repo can be anywhere.

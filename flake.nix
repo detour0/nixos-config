@@ -8,10 +8,7 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-secrets = {
-      url = "git+ssh://forgejo/homelab/nix-secrets.git";
-      inputs.nixpkgs.follows = "nixpkgs"; # only its dev shell uses it
-    };
+    nix-secrets.url = "git+ssh://forgejo/homelab/nix-secrets.git";
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -42,10 +39,7 @@
     inputs@{
       self,
       nixpkgs,
-      sops-nix,
       deploy-rs,
-      disko,
-      hermes-agent,
       ...
     }:
     let
@@ -57,14 +51,12 @@
         shaundi = nixpkgs.lib.nixosSystem {
           modules = [
             ./hosts/shaundi
-            sops-nix.nixosModules.sops
             { nixpkgs.hostPlatform = "x86_64-linux"; }
           ];
 
           specialArgs = {
             inherit inputs;
             lib = myLib;
-            inherit hermes-agent;
             # Do not change from 25-05!
             stateVersionH = "25.05";
           };
@@ -73,8 +65,6 @@
         schiggi = nixpkgs.lib.nixosSystem {
           modules = [
             ./hosts/schiggi
-            hermes-agent.nixosModules.default
-            sops-nix.nixosModules.sops
             { nixpkgs.hostPlatform = "x86_64-linux"; }
           ];
           specialArgs = {
@@ -88,8 +78,6 @@
         digda = nixpkgs.lib.nixosSystem {
           modules = [
             ./hosts/digda
-            sops-nix.nixosModules.sops
-            disko.nixosModules.disko
             { nixpkgs.hostPlatform = "x86_64-linux"; }
           ];
           specialArgs = {
@@ -138,6 +126,12 @@
             fi
           '';
         };
+
+      # Slow VM tests, kept out of `checks` so `nix flake check` stays fast: `just test`
+      legacyPackages.x86_64-linux.tests.forgejo-bootstrap = import ./tests/forgejo-bootstrap.nix {
+        inherit inputs;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
 
       checks = builtins.mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) deploy-rs.lib;
     };
