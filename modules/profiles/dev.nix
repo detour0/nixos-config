@@ -10,6 +10,7 @@
 let
   inherit (lib)
     genAttrs
+    head
     mkEnableOption
     mkIf
     mkMerge
@@ -69,6 +70,14 @@ in
         extraGroups = optional cfg.vm.enable "kvm" ++ optional (!cfg.containers.dockerRootless) "docker";
       });
     }
+
+    (mkIf cfg.ask.enable {
+      # The ask CLI's token (= the server's ASK_API_TOKEN), read through server.token_file (features/home/ask.nix)
+      sops.secrets.ASK_API_TOKEN = {
+        sopsFile = "${inputs.nix-secrets}/admin.yaml";
+        owner = head cfg.users;
+      };
+    })
 
     (mkProfileHome cfg {
       imports = [

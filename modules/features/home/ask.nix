@@ -1,9 +1,9 @@
-{ pkgs, ... }:
+{ pkgs, osConfig, ... }:
 let
   # ask CLI (~/workspace/ask, Forgejo only); its package bundles markstream. Fetched at eval time over ssh
   # (`nix flake metadata --json 'git+ssh://forgejo/homelab/ask.git?rev=<rev>'` -> locked.narHash).
-  rev = "cc144ff483e531815ed75bbae4e173031e45af95";
-  narHash = "sha256-0cwtP5nka9NORPaaFc1WMTvr6w6yeCdQFkrXRMipHzU=";
+  rev = "2b125ff86d47b88963e9259c1fa95dde4c740cba";
+  narHash = "sha256-TnhbPjnNrrgTPMs4QbzNu/WEx81+5OstugTYQ4e0oS4=";
   src = fetchGit {
     url = "ssh://forgejo/homelab/ask.git";
     inherit rev narHash;
@@ -13,4 +13,9 @@ let
 in
 {
   home.packages = [ ask.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+  # Token for ask.fflaig.de from the sops secret (profiles/dev.nix); $ASK_TOKEN still wins when set.
+  xdg.configFile."ask/config.yaml".text = ''
+    server:
+      token_file: ${osConfig.sops.secrets.ASK_API_TOKEN.path}
+  '';
 }
