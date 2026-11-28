@@ -5,7 +5,7 @@
   ...
 }:
 let
-  # A change to the tool goes to the upstream repo first, then gets a new rev and hash here
+  # New rev and hash here, on version change
   # (set lib.fakeHash, build, copy the hash from the error)
   workrooms-repo = pkgs.fetchFromGitHub {
     owner = "detour0";
