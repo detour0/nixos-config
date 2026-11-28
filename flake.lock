@@ -186,12 +186,15 @@
       }
     },
     "nix-secrets": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_2"
+      },
       "locked": {
-        "lastModified": 1795437969,
-        "narHash": "sha256-/wQyEv/kD1ZLUQHBwtc54RHl6+VRSjHR8CF+uFYGE5s=",
+        "lastModified": 1795868097,
+        "narHash": "sha256-2hdtcmFXYZYDTKeKytcflAb8w++Jy1inVVUvGd7fSck=",
         "ref": "refs/heads/main",
-        "rev": "9500fd2c35417dd9fcdc2aa7cff0cd72b8e1e673",
-        "revCount": 26,
+        "rev": "1069c845bb8e564aa8541ea6488bee47a47ab6de",
+        "revCount": 32,
         "type": "git",
         "url": "ssh://forgejo/homelab/nix-secrets.git"
       },
@@ -249,6 +252,22 @@
       }
     },
     "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1795370043,
+        "narHash": "sha256-s/0jq8usZtLVOolYBwmyUmd3JsfAu7w3FU+a0dgMqSY=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "0dc498bfe49baeb18b0f9891e800b53bb2603193",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-26.05",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_3": {
       "locked": {
         "lastModified": 1795031880,
         "narHash": "sha256-Obi0Kr71SBfU9aaDxSncVRT4wYTjLzjMyCmmuC2XGd0=",
@@ -322,7 +341,7 @@
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "nix-secrets": "nix-secrets",
-        "nixpkgs": "nixpkgs_2",
+        "nixpkgs": "nixpkgs_3",
         "nixpkgs-forgejo": "nixpkgs-forgejo",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "sops-nix": "sops-nix",
