@@ -40,6 +40,7 @@ let
       agent_name=${lib.escapeShellArg agent.name}
       agent_email=${lib.escapeShellArg "${agent.name}@noreply.${domain}"}
       agent_key=${lib.escapeShellArg agent.sshPub}
+      root_key=${lib.escapeShellArg inputs.nix-secrets.server.rootForgejoPub}
 
       # HOME is the forgejo user's state dir, which Forgejo itself can write: -X and -q keep
       # ~/.psqlrc and ~/.curlrc out of this step.
@@ -79,9 +80,11 @@ let
 
       # Each user's SSH key, added through the admin API unless Forgejo already has it; a changed key
       # replaces the one this step added before.
-      # Parallel arrays: owner name, public key.
-      key_users=("$dt_name" "$agent_name")
-      key_keys=("$key" "$agent_key")
+      # Parallel arrays: owner name, key title (unique per owner), public key. root@shaundi: root's key,
+      # pushing as dt (sudo nixos-rebuild fetches from Forgejo as root).
+      key_users=("$dt_name" "$agent_name" "$dt_name")
+      key_titles=("$dt_name" "$agent_name" "root@shaundi")
+      key_keys=("$key" "$agent_key" "$root_key")
       todo=()
       for i in "''${!key_users[@]}"; do
         u=''${key_users[$i]}
@@ -118,18 +121,19 @@ let
         auth() { printf 'Authorization: token %s\n' "$token"; }
         for i in "''${todo[@]}"; do
           u=''${key_users[$i]}
-          # Replace: the key this step added before carries the user's name as its title (Forgejo
+          t=''${key_titles[$i]}
+          # Replace: the key this step added before carries its title from key_titles (Forgejo
           # allows a title once per user). Keys added by hand have other titles and stay.
           for id in $(db "SELECT k.id FROM public_key k JOIN \"user\" u ON u.id = k.owner_id
-            WHERE u.lower_name = lower(:'name') AND k.name = :'name'" -v name="$u"); do
+            WHERE u.lower_name = lower(:'name') AND k.name = :'title'" -v name="$u" -v title="$t"); do
             curl -q -fsS -X DELETE -H @<(auth) "$api/v1/admin/users/$u/keys/$id"
             echo "ssh key for $u: old key $id removed"
           done
           # The header comes from a file descriptor, so the token never shows up in argv (ps)
-          jq -n --arg t "$u" --arg k "''${key_keys[$i]}" '{title: $t, key: $k}' |
+          jq -n --arg t "$t" --arg k "''${key_keys[$i]}" '{title: $t, key: $k}' |
             curl -q -fsS -X POST -H @<(auth) \
               -H 'Content-Type: application/json' --data @- "$api/v1/admin/users/$u/keys" >/dev/null
-          echo "ssh key for $u: added"
+          echo "ssh key for $u ($t): added"
         done
       fi
     '';
