@@ -69,6 +69,7 @@ in
     dev = {
       enable = true;
       users = [ dt.name ];
+      direnv.enable = false; # repos here are only pulled and deployed
       containers = {
         enable = true;
         runtime = "docker";

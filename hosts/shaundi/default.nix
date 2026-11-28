@@ -60,6 +60,7 @@ in
       users = [ dt.name ];
       vm.enable = true;
       deploy.enable = true;
+      ask.enable = true;
       containers = {
         enable = true;
         runtime = "docker";

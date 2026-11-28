@@ -35,6 +35,12 @@ in
     };
     vm.enable = mkEnableOption "virtualisation packges/service";
     deploy.enable = mkEnableOption "Deploy software locally/remotely";
+    direnv.enable = mkOption {
+      type = types.bool;
+      default = true;
+      description = "direnv + nix-direnv (repo dev shells); off on hosts that only pull and deploy";
+    };
+    ask.enable = mkEnableOption "ask CLI (research answers with sources, ~/workspace/ask)";
     containers = {
       enable = mkEnableOption "Install container runtime";
       runtime = mkOption {
@@ -67,8 +73,9 @@ in
     (mkProfileHome cfg {
       imports = [
         ../features/home/tmux.nix
-        ../features/home/direnv.nix
       ]
+      ++ optional cfg.direnv.enable ../features/home/direnv.nix
+      ++ optional cfg.ask.enable ../features/home/ask.nix
       ++ optional (cfg.editor == "nvim") ../features/home/nvim;
 
       home.packages = [
