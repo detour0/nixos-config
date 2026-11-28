@@ -16,8 +16,7 @@ Flake-based NixOS config with home-manager as a NixOS module (nixpkgs 26.05, plu
 - Never inline secrets, IPs or keys, and never print decrypted values. They come from
   `inputs.nix-secrets.<...>` (plain values) or sops (`config.sops.secrets.<name>.path`).
 - `nix flake update [input]` only when asked.
-- Commit only when asked. Style: `feat: …` / `fix: …`, lowercase, comma-separated summary. No `Co-Authored-By:`
-  or other AI attribution lines (the repo is public on GitHub, which lists them as contributors).
+- Commit only when asked. Style: `feat: …` / `fix: …`, lowercase, comma-separated summary.
 - `git add` new files before building: a flake only sees git-tracked files, so an untracked file "does not exist".
 
 ## Layout

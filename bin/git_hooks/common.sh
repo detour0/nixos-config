@@ -110,7 +110,6 @@ commit_rules() {
 <type>: <lowercase summary>    e.g. "fix: pin the traefik image tag"
   type: ${COMMIT_TYPES//|/, }
   optional body after a blank line: what changed and why
-  no Co-Authored-By or other AI attribution lines
 EOF
 }
 

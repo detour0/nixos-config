@@ -17,8 +17,4 @@ case "$subject" in
     ;;
 esac
 
-if grep -qiE '^co-authored-by:|generated with .*claude|noreply@anthropic\.com' <<<"$msg"; then
-  fail attribution "no Co-Authored-By or other AI attribution lines" "remove them from the message"
-fi
-
 finish
