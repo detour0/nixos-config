@@ -198,8 +198,8 @@ in
     # Forgejo prints each random password once; it must be changed at first login.
     bootstrap.steps.forgejo = bootstrapStep;
 
-    # listenAddress can be the NetBird IP, which exists only once wt0 is up. Retry every 10 s
-    # instead of every 100 ms, which would hit systemd's start limit and give up for good.
-    systemd.services.forgejo.serviceConfig.RestartSec = "10s";
+    # listenAddress can be the NetBird IP, which exists only once wt0 is up. If Forgejo starts first,
+    # the bind fails but the process keeps running without listening, so systemd never notices.
+    # The host must allow binding to it early: net.ipv4.ip_nonlocal_bind (hosts/schiggi).
   };
 }

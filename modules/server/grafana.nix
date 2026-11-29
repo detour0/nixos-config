@@ -46,8 +46,8 @@ in
       };
     };
 
-    # Same NetBird IP race as forgejo (modules/server/forgejo.nix)
-    systemd.services.grafana.serviceConfig.RestartSec = "10s";
+    # listenAddress can be the NetBird IP, which exists only once wt0 is up: the host needs
+    # net.ipv4.ip_nonlocal_bind (hosts/schiggi), as for forgejo (modules/server/forgejo.nix).
 
     services.grafana = {
       enable = true;
