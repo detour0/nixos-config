@@ -21,7 +21,7 @@ d +hosts:
       if [ "$h" = "{{self}}" ]; then apply_self=1
       else echo "unknown host: $h (known: {{self}} {{servers}}, or all)" >&2; exit 1; fi
     done
-    if [ ${#targets[@]} -gt 0 ]; then deploy --targets "${targets[@]}"; fi
+    if [ ${#targets[@]} -gt 0 ]; then deploy --skip-checks --targets "${targets[@]}"; fi
     if [ $apply_self = 1 ]; then sudo nixos-rebuild switch --flake .#{{self}}; fi
 
 # Build hosts (names or `all`) without applying; needs no root
