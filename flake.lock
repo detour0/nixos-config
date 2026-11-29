@@ -119,6 +119,28 @@
         "type": "github"
       }
     },
+    "githooks": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "dir": "git-hooks",
+        "lastModified": 1795953439,
+        "narHash": "sha256-ApY2IvsTSpwEFXal1zCbYQf6BPNorF760lQom5ILVM8=",
+        "ref": "refs/heads/main",
+        "rev": "97024a91853f067a8b66dd47ee93cebc494554a5",
+        "revCount": 12,
+        "type": "git",
+        "url": "ssh://forgejo/homelab/templates.git"
+      },
+      "original": {
+        "dir": "git-hooks",
+        "type": "git",
+        "url": "ssh://forgejo/homelab/templates.git"
+      }
+    },
     "hermes-agent": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -324,6 +346,7 @@
         "deploy-rs": "deploy-rs",
         "disko": "disko",
         "firefox-addons": "firefox-addons",
+        "githooks": "githooks",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "nix-secrets": "nix-secrets",

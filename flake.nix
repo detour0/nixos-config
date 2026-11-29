@@ -1,6 +1,11 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    # The central git hooks (templates/git-hooks). Bump: nix flake update githooks
+    githooks = {
+      url = "git+ssh://forgejo/homelab/templates.git?dir=git-hooks";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     # Forgejo only (modules/server/forgejo.nix). Fixed rev: bumped by hand, never by `nix flake update`.
     nixpkgs-forgejo.url = "github:nixos/nixpkgs/3457b69ac4aba6d9ea9a743370af160fb502db29";
@@ -11,6 +16,7 @@
     nix-secrets = {
       url = "git+ssh://forgejo/homelab/nix-secrets.git";
       inputs.nixpkgs.follows = "nixpkgs"; # only its dev shell uses it
+      inputs.githooks.follows = "githooks"; # same
     };
     sops-nix = {
       url = "github:Mic92/sops-nix";
@@ -43,6 +49,7 @@
       self,
       nixpkgs,
       deploy-rs,
+      githooks,
       ...
     }:
     let
@@ -111,23 +118,18 @@
         };
       };
 
-      # Tools of the git hooks (bin/git_hooks); the hooks enter this shell themselves.
+      # Tools of the repo hooks (bin/git_hooks); they load this shell themselves.
       devShells.x86_64-linux.default =
         let
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
         in
         pkgs.mkShell {
           packages = with pkgs; [
-            betterleaks
             nixfmt
             statix
           ];
-          # Enables the git hooks (bin/git_hooks) in this clone; a no-op once they are.
-          shellHook = ''
-            if [ "$(git config --get core.hooksPath)" != bin/git_hooks ] && [ -d "$(git rev-parse --show-toplevel 2>/dev/null)/bin/git_hooks" ]; then
-              git config core.hooksPath bin/git_hooks && echo "git hooks enabled (core.hooksPath = bin/git_hooks)"
-            fi
-          '';
+          # Points core.hooksPath at the central git hooks (templates/git-hooks): main checkout, through direnv.
+          shellHook = "${githooks.packages.x86_64-linux.default}/lib/enable";
         };
 
       # Slow VM tests, kept out of `checks` so `nix flake check` stays fast: `just test`

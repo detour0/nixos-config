@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# pre-commit: branch, large files, sensitive files, secrets, nix formatting and lint, no inline IPs/keys, stateVersion, live dotfiles
+# pre-commit, this repo's part (the central checks ran before it): nix formatting and lint, no inline IPs/keys, stateVersion, live dotfiles
 set -uo pipefail
-. "$(dirname "$0")/common.sh"
+. "$HOOKS_LIB/common.sh"
+. "$HOOKS_LIB/../checks/nix.sh"
 devshell
 
 # nixos-config only: IPs and keys come from nix-secrets, never inline. Loopback, 0.0.0.0, public DNS and CIDR ranges are fine.
@@ -36,11 +37,6 @@ check_dotfiles_live() {
   fail live "lib/user-manager.nix sets live = true" "keep live = false (see AGENTS.md, Dotfiles)"
 }
 
-check_protected_branch
-check_branch_name
-check_large_files
-check_sensitive_paths
-check_secrets
 check_nix
 check_inline_values
 check_state_version
