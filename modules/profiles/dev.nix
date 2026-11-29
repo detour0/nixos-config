@@ -42,6 +42,7 @@ in
       description = "direnv + nix-direnv (repo dev shells); off on hosts that only pull and deploy";
     };
     ask.enable = mkEnableOption "ask CLI (research answers with sources, ~/workspace/ask)";
+    fj.enable = mkEnableOption "fj (forgejo-cli); AI agents use it with their own Forgejo token";
     containers = {
       enable = mkEnableOption "Install container runtime";
       runtime = mkOption {
@@ -79,12 +80,21 @@ in
       };
     })
 
+    (mkIf cfg.fj.enable {
+      # The agent's Forgejo API token (user claude), read by the fj wrapper (features/home/fj.nix)
+      sops.secrets.FORGEJO_API_AGENT_TOKEN = {
+        sopsFile = "${inputs.nix-secrets}/admin.yaml";
+        owner = head cfg.users;
+      };
+    })
+
     (mkProfileHome cfg {
       imports = [
         ../features/home/tmux.nix
       ]
       ++ optional cfg.direnv.enable ../features/home/direnv.nix
       ++ optional cfg.ask.enable ../features/home/ask.nix
+      ++ optional cfg.fj.enable ../features/home/fj.nix
       ++ optional (cfg.editor == "nvim") ../features/home/nvim;
 
       home.packages = [
