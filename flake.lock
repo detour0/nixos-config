@@ -209,16 +209,19 @@
     },
     "nix-secrets": {
       "inputs": {
+        "githooks": [
+          "githooks"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1795872836,
-        "narHash": "sha256-71px3WWjG0LYSi1KUOh4+I0/IrhbKswWdvwqtKh8Mhw=",
+        "lastModified": 1795953478,
+        "narHash": "sha256-JVriToWcACdBbIgFv3dNlePnQf/TfBtApD7LL8OT6UQ=",
         "ref": "refs/heads/main",
-        "rev": "10d147448169e56a6de22998de71890adba9c048",
-        "revCount": 35,
+        "rev": "22b210033cdc6b647ff57d5c1c169fe789063607",
+        "revCount": 37,
         "type": "git",
         "url": "ssh://forgejo/homelab/nix-secrets.git"
       },
