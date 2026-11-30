@@ -7,6 +7,11 @@
 let
   host = "git.${inputs.nix-secrets.domain}";
   token = osConfig.sops.secrets.FORGEJO_API_AGENT_TOKEN.path;
+  # fj parses scp-style remotes without a user (forgejo:owner/repo) as URLs with the scheme forgejo: and
+  # no host, so it finds no repo ("repo url cannot be a base"). The patch makes it fall back to scp style.
+  fj = pkgs.forgejo-cli.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./fj-scp-remote.patch ];
+  });
   # fj reads its token only from $XDG_DATA_HOME/forgejo-cli/keys.json. AI agents (AI_AGENT set) get a
   # throwaway one with their own token (Forgejo user claude); your own shells keep your own fj login.
   # The alias maps the ssh alias forgejo (remotes forgejo:owner/repo) to the instance; -H makes fj pick
@@ -18,7 +23,7 @@ let
       pkgs.jq
     ];
     text = ''
-      [ -n "${"$"}{AI_AGENT-}" ] || exec ${pkgs.forgejo-cli}/bin/fj "$@"
+      [ -n "${"$"}{AI_AGENT-}" ] || exec ${fj}/bin/fj "$@"
       if [ ! -r ${token} ]; then
         echo "fj: agent token ${token} not readable (inside the Claude Code sandbox? run fj unsandboxed)" >&2
         exit 1
@@ -29,7 +34,7 @@ let
       jq -n --rawfile t ${token} --arg h ${host} \
         '{hosts: {($h): {type: "Application", token: ($t | rtrimstr("\n"))}}, aliases: {forgejo: $h}, default_ssh: [$h]}' \
         >"$d/forgejo-cli/keys.json"
-      XDG_DATA_HOME=$d ${pkgs.forgejo-cli}/bin/fj -H https://${host} "$@"
+      XDG_DATA_HOME=$d ${fj}/bin/fj -H https://${host} "$@"
     '';
   };
 in
@@ -38,15 +43,11 @@ in
   home.packages = [
     (pkgs.symlinkJoin {
       name = "fj";
-      paths = [ pkgs.forgejo-cli ];
+      paths = [ fj ];
       postBuild = ''
         rm $out/bin/fj
         ln -s ${wrapper}/bin/fj $out/bin/fj
       '';
     })
   ];
-
-  # fj (libgit2) misreads scp-style remotes without a user (forgejo:owner/repo) as URLs with the scheme
-  # forgejo:. Same ssh target for git, in a form fj can parse.
-  programs.git.settings.url."ssh://forgejo/".insteadOf = "forgejo:";
 }

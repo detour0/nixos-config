@@ -1,0 +1,48 @@
+diff --git a/src/main.rs b/src/main.rs
+index d602891..a003306 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -281,15 +281,19 @@ fn get_ssh_config() -> &'static Option<ssh2_config::SshConfig> {
+ }
+ 
+ fn ssh_url_parse(s: &str) -> Result<url::Url, url::ParseError> {
+-    let mut url = url::Url::parse(s).or_else(|_| {
+-        let mut new_s = String::new();
+-        new_s.push_str("ssh://");
+-
+-        let auth_end = s.find("@").unwrap_or(0);
+-        new_s.push_str(&s[..auth_end]);
+-        new_s.push_str(&s[auth_end..].replacen(":", "/", 1));
+-        url::Url::parse(&new_s)
+-    })?;
++    // scp-like "host:path" without a user parses as a URL with the scheme "host" and no base
++    let mut url = match url::Url::parse(s) {
++        Ok(url) if !url.cannot_be_a_base() => url,
++        _ => {
++            let mut new_s = String::new();
++            new_s.push_str("ssh://");
++
++            let auth_end = s.find("@").unwrap_or(0);
++            new_s.push_str(&s[..auth_end]);
++            new_s.push_str(&s[auth_end..].replacen(":", "/", 1));
++            url::Url::parse(&new_s)?
++        }
++    };
+     if let Some(host_str) = url.host_str() {
+         if let Some(ssh_config) = get_ssh_config() {
+             let host_params = ssh_config.query(host_str);
+@@ -1104,6 +1108,14 @@ mod tests {
+         assert_eq!(url.path(), "/forgejo-contrib/forgejo-cli.git");
+     }
+ 
++    #[test]
++    fn test_ssh_url_parse_scp_like_no_user() {
++        let url = ssh_url_parse("forgejo-cli-test:forgejo-contrib/forgejo-cli.git").unwrap();
++        assert_eq!(url.scheme(), "ssh");
++        assert_eq!(url.host_str(), Some("forgejo-cli-test"));
++        assert_eq!(url.path(), "/forgejo-contrib/forgejo-cli.git");
++    }
++
+     #[test]
+     fn test_ssh_url_parse() {
+         let url = ssh_url_parse("ssh://git@codeberg.org/forgejo-contrib/forgejo-cli.git").unwrap();
