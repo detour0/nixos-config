@@ -11,8 +11,7 @@ in
   options.features.netbird = {
     enable = lib.mkEnableOption "the NetBird client wt0";
 
-    # Not wired up yet: the module's login unit greps for "Connected", which "Disconnected"
-    # matches too, so it never logs in. Until then: `netbird-wt0 up --setup-key ...` once per host.
+    # Logs in with it (netbird-wt0-login) whenever the daemon reports NeedsLogin; joined hosts are left alone
     setupKeyFile = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -33,6 +32,10 @@ in
         openFirewall = true;
         # Ports on the client's own interface
         openInternalFirewall = true;
+        login = lib.mkIf (cfg.setupKeyFile != null) {
+          enable = true;
+          inherit (cfg) setupKeyFile;
+        };
       };
     };
   };

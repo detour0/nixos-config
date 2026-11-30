@@ -7,6 +7,10 @@ Flake-based NixOS config with home-manager as a NixOS module (nixpkgs 26.05, plu
 | `shaundi` | sway desktop; the machine this repo lives on | dt     | local `nixos-rebuild`    |
 | `schiggi` | headless server                              | dt     | deploy-rs (remote build) |
 | `digda`   | headless edge VPS (BIOS/GRUB, disko)         | keeper | deploy-rs (local build)  |
+| `mrmime`  | headless LAN box (UEFI, disko), OpenBao      | dt     | deploy-rs (local build)  |
+
+`installer` (`hosts/installer`) is no machine: the install ISO, minimal NixOS with sshd on and the dt and deploy
+public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.installer.config.system.build.isoImage`.
 
 ## Rules
 

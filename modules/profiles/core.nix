@@ -149,7 +149,7 @@ in
         settings =
           let
             key = name: "${hm.config.home.homeDirectory}/.ssh/id_ed25519_${name}";
-            inherit (inputs.nix-secrets.networking) schiggi digda;
+            inherit (inputs.nix-secrets.networking) schiggi digda mrmime;
             hosts = [
               "github.com"
               "forgejo"
@@ -157,6 +157,8 @@ in
               "schiggi.dt"
               "digda"
               "digda.keeper"
+              "mrmime"
+              "mrmime.dt"
             ];
           in
           {
@@ -206,6 +208,17 @@ in
             "digda.keeper" = {
               HostName = digda.netbirdIp;
               User = "keeper";
+              identityFile = key "dt";
+            };
+            "mrmime" = {
+              HostName = mrmime.netbirdIp;
+              User = "root";
+              identityFile = key "deploy";
+              AddKeysToAgent = "1h";
+            };
+            "mrmime.dt" = {
+              HostName = mrmime.netbirdIp;
+              User = "dt";
               identityFile = key "dt";
             };
           };

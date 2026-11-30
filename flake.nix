@@ -97,6 +97,28 @@
             stateVersionH = "26.05";
           };
         };
+
+        mrmime = nixpkgs.lib.nixosSystem {
+          modules = [
+            ./hosts/mrmime
+            { nixpkgs.hostPlatform = "x86_64-linux"; }
+          ];
+          specialArgs = {
+            inherit inputs;
+            lib = myLib;
+            # Do not change from 26.05!
+            stateVersionH = "26.05";
+          };
+        };
+
+        # Install stick (hosts/installer), not a machine
+        installer = nixpkgs.lib.nixosSystem {
+          modules = [
+            ./hosts/installer
+            { nixpkgs.hostPlatform = "x86_64-linux"; }
+          ];
+          specialArgs = { inherit inputs; };
+        };
       };
 
       deploy.nodes = {
@@ -114,6 +136,14 @@
             sshUser = "root";
             remoteBuild = false;
             path = deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.digda;
+          };
+        };
+        mrmime = {
+          hostname = "mrmime"; # ssh alias (modules/profiles/core.nix)
+          profiles.system = {
+            sshUser = "root";
+            remoteBuild = false;
+            path = deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.mrmime;
           };
         };
       };

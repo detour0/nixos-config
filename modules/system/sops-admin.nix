@@ -1,7 +1,7 @@
 { inputs, ... }:
 let
   user = "dt";
-  inherit (inputs.nix-secrets.networking) schiggi;
+  inherit (inputs.nix-secrets.networking) schiggi mrmime;
   key = name: {
     path = "/home/${user}/.ssh/id_ed25519_${name}";
     mode = "0600";
@@ -42,6 +42,11 @@ in
     knownHosts.schiggi = {
       hostNames = [ schiggi.netbirdIp ];
       publicKey = schiggi.hostKeyPub;
+    };
+    # Made before the install (its sops age key), so known from the start: no first-connect prompt
+    knownHosts.mrmime = {
+      hostNames = [ mrmime.netbirdIp ];
+      publicKey = mrmime.hostKeyPub;
     };
   };
 
