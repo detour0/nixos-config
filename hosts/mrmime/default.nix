@@ -29,10 +29,7 @@ in
     "@wheel"
   ];
 
-  features.netbird = {
-    enable = true;
-    setupKeyFile = config.sops.secrets.nb_setup_key.path;
-  };
+  features.netbird.enable = true;
 
   profile.core = {
     enable = true;
