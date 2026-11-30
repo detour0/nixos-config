@@ -73,10 +73,13 @@ local function switch(picker, item)
 	return item
 end
 
--- Enter: switch the tab to the worktree and open the task's diff
+-- Enter: switch the tab to the worktree and open the task's diff. Without task commits that is the plain
+-- index/working tree view, where - stages; diffview can't stage against a commit, so with commits it diffs
+-- against the merge base.
 local function review(picker, item)
 	if switch(picker, item) then
-		v.cmd("DiffviewOpen -C=" .. v.fn.fnameescape(item.dir) .. " " .. base(item.dir))
+		local rev = item.commits > 0 and " " .. base(item.dir) or ""
+		v.cmd("DiffviewOpen -C=" .. v.fn.fnameescape(item.dir) .. rev)
 	end
 end
 
