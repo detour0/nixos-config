@@ -1,9 +1,4 @@
-{
-  config,
-  inputs,
-  lib,
-  ...
-}:
+{ config, inputs, ... }:
 let
   inherit (config.myUsers) dt;
 in
@@ -27,11 +22,12 @@ in
 
   services.journald.storage = "persistent";
 
-  # sshd on every interface until the host runs well on netbird; core keeps it on netbird only. Remove later.
-  services.openssh.openFirewall = lib.mkForce true;
-
-  # Only root (deploy-rs) talks to the nix daemon
-  nix.settings.allowed-users = [ "root" ];
+  # Only root (deploy-rs) and admins talk to the nix daemon; no service or other user can.
+  # wheel is needed: home-manager activates as dt and uses the daemon. dt has sudo anyway.
+  nix.settings.allowed-users = [
+    "root"
+    "@wheel"
+  ];
 
   features.netbird = {
     enable = true;
