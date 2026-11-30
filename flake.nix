@@ -142,7 +142,7 @@
           hostname = "mrmime"; # ssh alias (modules/profiles/core.nix)
           profiles.system = {
             sshUser = "root";
-            remoteBuild = false;
+            remoteBuild = true;
             path = deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.mrmime;
           };
         };
