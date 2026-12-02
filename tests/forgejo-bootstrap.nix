@@ -1,6 +1,6 @@
 # VM test of the bootstrap step forgejo (modules/server/forgejo.nix): two runs with the same keys
 # change nothing, a third run with new keys replaces them. Not in `checks`, so `nix flake check` stays
-# fast. Run: `just test`. Fake nix-secrets; ./keys holds throwaway public test keys.
+# fast. Run: `just test`. Fake nix-secrets; ./keys holds throwaway public test keys (root.pub: root's key, owned by dt).
 { inputs, pkgs }:
 let
   inherit (pkgs) lib;
@@ -16,6 +16,8 @@ let
       name = "claude";
       sshPub = pub claudeKey;
     };
+    # root's key, owned by dt; the same in both runs
+    server.rootForgejoPub = pub ./keys/root.pub;
   };
   modules = [
     ../modules/system/bootstrap.nix
@@ -72,15 +74,16 @@ pkgs.testers.runNixOSTest {
 
       out = machine.succeed("/etc/bootstrap forgejo")
       assert "WARNING" not in out, out
-      check(2)
+      check(3)
       assert has_key("dt", "${body ./keys/dt.pub}")
+      assert has_key("dt", "${body ./keys/root.pub}")
       assert has_key("claude", "${body ./keys/claude.pub}")
       first = keys()
 
       # Second run, same keys: everything exists, the keys are unchanged
       out = machine.succeed("/etc/bootstrap forgejo")
-      assert out.count("exists, skipped") == 5, out
-      check(2)
+      assert out.count("exists, skipped") == 6, out
+      check(3)
       assert keys() == first, f"keys changed:\n{first}\n{keys()}"
 
       # A key added by hand (other title) must survive the replacement. The API rejects users who
@@ -101,11 +104,12 @@ pkgs.testers.runNixOSTest {
       out = machine.succeed("/etc/bootstrap-newkeys forgejo")
       assert "WARNING" not in out, out
       assert out.count("old key") == 2 and out.count(": added") == 2, out
-      check(3)
+      check(4)
       assert has_key("dt", "${body ./keys/dt2.pub}")
       assert has_key("claude", "${body ./keys/claude2.pub}")
       assert not has_key("dt", "${body ./keys/dt.pub}")
       assert not has_key("claude", "${body ./keys/claude.pub}")
       assert has_key("dt", hand)
+      assert has_key("dt", "${body ./keys/root.pub}")
     '';
 }
