@@ -30,6 +30,12 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # The CI runner's VM on schiggi (modules/server/forgejo-runner-vm.nix)
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     firefox-addons = {
       url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -164,6 +170,10 @@
 
       # Slow VM tests, kept out of `checks` so `nix flake check` stays fast: `just test`
       legacyPackages.x86_64-linux.tests.forgejo-bootstrap = import ./tests/forgejo-bootstrap.nix {
+        inherit inputs;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
+      legacyPackages.x86_64-linux.tests.forgejo-runner-vm = import ./tests/forgejo-runner-vm.nix {
         inherit inputs;
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
       };

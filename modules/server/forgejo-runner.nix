@@ -15,6 +15,8 @@ let
     mkIf
     mkMerge
     mkOption
+    optionalAttrs
+    removePrefix
     stringToCharacters
     substring
     toHexString
@@ -51,66 +53,99 @@ let
     forgejo --work-path ${escapeShellArg fjCfg.stateDir} \
       --config ${escapeShellArg "${fjCfg.customDir}/conf/app.ini"}'';
 
-  instanceModule = {
-    options = {
-      id = mkOption {
-        type = types.strMatching "[0-9a-f]{16}";
-        example = "26f7490333c4f02e";
-        description = ''
-          Fixed first half of the runner secret (od -An -tx1 -N8 /dev/urandom | tr -d ' \n'), not
-          secret: it only determines the runner's UUID. Unique per instance. Changing it makes a new
-          runner; delete the old one in the web UI.
-        '';
-      };
-      scope = mkOption {
-        type = types.str;
-        default = "";
-        example = "homelab";
-        description = ''
-          Who the runner takes jobs from: "" for every repo of the instance, "<owner>" for one user or
-          organization, "<owner>/<repo>" for one repo. Until the owner exists, registration retries.
-        '';
-      };
-      labels = mkOption {
-        type = types.listOf types.str;
-        # Each job in a throwaway container. A native ":host" label comes later, for deploys and nix builds.
-        default = [ "docker:docker://node:22-bookworm" ];
-      };
-      capacity = mkOption {
-        type = types.ints.positive;
-        default = 1;
+  instanceModule =
+    { name, config, ... }:
+    {
+      options = {
+        id = mkOption {
+          type = types.strMatching "[0-9a-f]{16}";
+          example = "26f7490333c4f02e";
+          description = ''
+            Fixed first half of the runner secret (od -An -tx1 -N8 /dev/urandom | tr -d ' \n'), not
+            secret: it only determines the runner's UUID. Unique per instance. Changing it makes a new
+            runner; delete the old one in the web UI.
+          '';
+        };
+        scope = mkOption {
+          type = types.str;
+          default = "";
+          example = "homelab";
+          description = ''
+            Who the runner takes jobs from: "" for every repo of the instance, "<owner>" for one user or
+            organization, "<owner>/<repo>" for one repo. Until the owner exists, registration retries.
+          '';
+        };
+        vm = mkOption {
+          type = types.bool;
+          default = false;
+          description = ''
+            Run the runner in its own microVM (forgejo-runner-vm.nix) instead of on the host. The VM is
+            then the boundary: jobs run in it natively (`nix:host`) or on its own Docker daemon.
+          '';
+        };
+        labels = mkOption {
+          type = types.listOf types.str;
+          # On the host each job runs in a throwaway container; in the VM natively too, with the host's store
+          default =
+            if config.vm then
+              [
+                "nix:host"
+                "docker:docker://node:22-bookworm"
+              ]
+            else
+              [ "docker:docker://node:22-bookworm" ];
+          defaultText = ''[ "nix:host" "docker:docker://node:22-bookworm" ] with vm, else the docker label only'';
+        };
+        capacity = mkOption {
+          type = types.ints.positive;
+          default = 1;
+        };
+
+        # Computed, for this module and forgejo-runner-vm.nix
+        secretFile = mkOption {
+          internal = true;
+          readOnly = true;
+          type = types.str;
+          # A VM runner's secret has a directory of its own: the VM gets exactly that directory as a share
+          default = if config.vm then "${secretsDir}/vm-${name}/secret" else "${secretsDir}/${name}";
+        };
+        runnerSettings = mkOption {
+          internal = true;
+          readOnly = true;
+          type = types.attrs;
+          default = {
+            log.level = "info";
+            runner = {
+              inherit (config) capacity labels;
+            };
+            container = {
+              # The runner uses the Docker socket to start job containers, but never mounts it
+              # into them: a job must not control the daemon (on the host: the production stacks).
+              docker_host = "-";
+              privileged = false;
+              # Jobs may not mount host paths
+              valid_volumes = [ ];
+            };
+            server.connections.forgejo = {
+              # Straight to Forgejo, not through Traefik
+              url = "http://${fj.listenAddress}:${toString fj.port}/";
+              uuid = uuidOf config.id;
+            };
+          };
+        };
       };
     };
-  };
 
   perInstance =
     name: inst:
     let
       unit = "forgejo-runner-${name}";
-      secretFile = "${secretsDir}/${name}";
+      inherit (inst) secretFile;
     in
     {
       instance = {
         enable = true;
-        settings = {
-          log.level = "info";
-          runner = {
-            inherit (inst) capacity labels;
-          };
-          container = {
-            # The runner uses the host's Docker socket to start job containers, but never mounts
-            # it into them: a job must not control the daemon the production stacks run on.
-            docker_host = "-";
-            privileged = false;
-            # Jobs may not mount host paths
-            valid_volumes = [ ];
-          };
-          server.connections.forgejo = {
-            # Straight to Forgejo, not through Traefik
-            url = "http://${fj.listenAddress}:${toString fj.port}/";
-            uuid = uuidOf inst.id;
-          };
-        };
+        settings = inst.runnerSettings;
         secrets.server.connections.forgejo.token_url = secretFile;
       };
 
@@ -127,7 +162,8 @@ let
             UMask = "0077";
           };
           script = ''
-            f="$STATE_DIRECTORY"/${escapeShellArg name}
+            f="$STATE_DIRECTORY"/${escapeShellArg (removePrefix "${secretsDir}/" secretFile)}
+            mkdir -p "$(dirname "$f")"
             id=${escapeShellArg inst.id}
             if [ -s "$f" ] && [ "$(head -c 16 "$f")" = "$id" ]; then
               exit 0
@@ -174,6 +210,8 @@ let
           '';
         };
 
+      }
+      // optionalAttrs (!inst.vm) {
         # wants, not requires: if registration still fails, the runner starts anyway and keeps
         # restarting (upstream Restart=on-failure) until the register unit has succeeded.
         ${unit} = {
@@ -188,14 +226,16 @@ in
   # services.forgejo-runner is new in NixOS 26.11. Drop this import once schiggi is on 26.11.
   imports = [
     "${inputs.nixpkgs-unstable}/nixos/modules/services/continuous-integration/forgejo-runner.nix"
+    ./forgejo-runner-vm.nix
   ];
 
   options.server.forgejoRunners = mkOption {
     type = types.attrsOf (types.submodule instanceModule);
     default = { };
     description = ''
-      Forgejo Actions runners on the host's Docker daemon, one systemd unit set per instance
-      (forgejo-runner-<name>{,-secret,-register}). Registration is automatic, no sops secret.
+      Forgejo Actions runners, one systemd unit set per instance (forgejo-runner-<name>{,-secret,-register}):
+      on the host's Docker daemon, or with `vm` in a microVM (forgejo-runner-vm.nix).
+      Registration is automatic, no sops secret.
     '';
   };
 
@@ -216,7 +256,9 @@ in
     ];
     services.forgejo-runner = {
       package = pinned.forgejo-runner;
-      instances = mapAttrs (name: inst: (perInstance name inst).instance) cfg;
+      instances = mapAttrs (name: inst: (perInstance name inst).instance) (
+        lib.filterAttrs (_: inst: !inst.vm) cfg
+      );
     };
     # The top-level keys must not depend on cfg (infinite recursion), hence one mkMerge per option
     systemd.services = mkMerge (mapAttrsToList (name: inst: (perInstance name inst).units) cfg);

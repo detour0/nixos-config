@@ -65,6 +65,13 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   `forgejo-runner-<name>-secret` writes once to `/var/lib/forgejo-runner-secrets/<name>`; `forgejo-runner-<name>-register`
   registers it under `scope` and retries until the owner (schiggi: org `homelab`) exists. Job containers never get
   the Docker socket (`docker_host = "-"`).
+  With `vm = true` an instance runs in a microVM instead (`forgejo-runner-vm.nix`, `microvm` input, cloud-hypervisor;
+  schiggi: instance `ci`, VM `runner-ci`, units `microvm@runner-ci`): labels `nix:host` and `docker:…`, the host's
+  `/nix/store` read-only over virtiofs plus a writable overlay on a volume. Its network (tap `vm-ci`, NAT out of
+  `server.forgejoRunnerVm.uplink`) is filtered in the raw table: Forgejo and Traefik on the NetBird IP, the internet,
+  nothing else (no host, LAN, NetBird or IPv6). The overlay and Nix database start fresh when the VM's system changes;
+  `sudo forgejo-runner-vm-wipe` wipes every volume, `/var` (Docker, runner state) included. Any branch's workflow can
+  run code as root in the VM: put nothing in it beyond the runner's own token. Test of the network filter: `just test forgejo-runner-vm`.
 - `modules/features/home/voxtype.nix` (`profile.desktop.dictation`): voxtype dictation from the `voxtype` flake input
   (pinned to a release tag, bumped by hand) with its home-manager module and user service; the Parakeet model is
   fetched into the store. The hold-to-talk `bindsym` pair is in `dotfiles/sway/config`.
