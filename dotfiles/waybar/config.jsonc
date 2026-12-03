@@ -15,6 +15,7 @@
 
     "sway/workspaces": {
         "all-outputs": true,
+        "disable-scroll": true,
         "format": "{name}"
     },
 
