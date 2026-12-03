@@ -52,7 +52,7 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   `profile.monitor`. Logs: `alloy.nix` (collector: journal, journals of microVMs that share theirs (runner VM), Forgejo Actions logs, Docker via a read-only socket proxy
   with `server.alloy.docker`) pushes to the gateway in `loki.nix` (Alloy on 127.0.0.1:3101), whose `loki.secretfilter`
   (rules: `secretfilter.toml`) turns secrets into `<rule:sha1>` before Loki; Loki itself listens on 127.0.0.1 only.
-  Agents query through Grafana with `logcli` (`profile.dev.logcli`) and `mcp-grafana` (`profile.dev.grafanaMcp`, started from the home repo's `.mcp.json`), both with the token `GRAFANA_AGENT_TOKEN`. Datasource uids are fixed: `loki`, Prometheus `PBFA97CFB590B2093` (the generated one, which dashboards reference). `postgres.nix` has no switch; the host imports it and sets `server.postgres.user` (the login user with CREATEDB).
+  Agents query through Grafana with `logcli` (`profile.dev.logcli`) and `mcp-grafana` (`profile.dev.grafanaMcp`, started from the home repo's `.mcp.json`), both with the token `GRAFANA_AGENT_TOKEN`. Datasource uids are fixed: `loki`, `prometheus`. `postgres.nix` has no switch; the host imports it and sets `server.postgres.user` (the login user with CREATEDB).
   `jellyfin.nix` (`server.jellyfin`) is imported by schiggi directly: `pkgsUnstable.jellyfin`, unpinned on purpose, so back up
   `/var/lib/jellyfin` before updating nixpkgs-unstable (12.x updates can migrate the database). Port 8096 is open on `wt0` only;
   media lives in `/srv/media` (owned by dt), libraries and users are set up in the web UI.
