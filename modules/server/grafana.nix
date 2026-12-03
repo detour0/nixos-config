@@ -88,11 +88,12 @@ in
 
       # Declarative datasource provisioning
       provision = {
+        # Grafana can't change a provisioned datasource's uid (startup fails with "data source not found"): to
+        # change one, delete it once with datasources.settings.deleteDatasources, then drop that again.
         datasources.settings.datasources =
           (optional promCfg.enable {
             name = "Prometheus";
-            # fixed, like Loki's; the uid Grafana once generated, which existing dashboards reference
-            uid = "PBFA97CFB590B2093";
+            uid = "prometheus"; # fixed, like Loki's: stable references from agents and dashboards
             type = "prometheus";
             access = "proxy";
             url = "http://${promCfg.listenAddress}:${toString promCfg.port}";
