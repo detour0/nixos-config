@@ -43,6 +43,7 @@ in
     };
     ask.enable = mkEnableOption "ask CLI (research answers with sources, ~/workspace/ask)";
     fj.enable = mkEnableOption "fj (forgejo-cli); AI agents use it with their own Forgejo token";
+    logcli.enable = mkEnableOption "logcli for the central logs on schiggi (Grafana token GRAFANA_AGENT_TOKEN)";
     containers = {
       enable = mkEnableOption "Install container runtime";
       runtime = mkOption {
@@ -88,6 +89,14 @@ in
       };
     })
 
+    (mkIf cfg.logcli.enable {
+      # The agents' Grafana service account token (Editor), read by the logcli wrapper (features/home/logcli.nix)
+      sops.secrets.GRAFANA_AGENT_TOKEN = {
+        sopsFile = "${inputs.nix-secrets}/admin.yaml";
+        owner = head cfg.users;
+      };
+    })
+
     (mkProfileHome cfg {
       imports = [
         ../features/home/tmux.nix
@@ -95,6 +104,7 @@ in
       ++ optional cfg.direnv.enable ../features/home/direnv.nix
       ++ optional cfg.ask.enable ../features/home/ask.nix
       ++ optional cfg.fj.enable ../features/home/fj.nix
+      ++ optional cfg.logcli.enable ../features/home/logcli.nix
       ++ optional (cfg.editor == "nvim") ../features/home/nvim;
 
       home.packages = [

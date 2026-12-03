@@ -68,6 +68,7 @@ in
       deploy.enable = true;
       ask.enable = true;
       fj.enable = true;
+      logcli.enable = true;
       containers = {
         enable = true;
         runtime = "docker";
