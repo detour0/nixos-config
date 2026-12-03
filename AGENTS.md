@@ -75,7 +75,9 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   `/nix/store` read-only over virtiofs plus a writable overlay on a volume. Its network (tap `vm-ci`, NAT out of
   `server.forgejoRunnerVm.uplink`) is filtered in the raw table: Forgejo and Traefik on the NetBird IP, the internet,
   nothing else (no host, LAN, NetBird or IPv6). The overlay and Nix database start fresh when the VM's system changes;
-  `sudo forgejo-runner-vm-wipe` wipes every volume, `/var` (Docker, runner state) included. Any branch's workflow can
+  `sudo forgejo-runner-vm-wipe` wipes every volume, `/var` (Docker, runner state) included. The runner's cache proxy
+  listens on fixed port 42000, open in the guest firewall on the job bridges (`br-+`) so `docker` jobs reach it. Cleanup in the
+  guest: weekly `docker system prune --all`, Nix GC through `min-free`/`max-free`. Any branch's workflow can
   run code as root in the VM: put nothing in it beyond the runner's own token. Test of the network filter: `just test forgejo-runner-vm`.
 - `modules/features/home/voxtype.nix` (`profile.desktop.dictation`): voxtype dictation from the `voxtype` flake input
   (pinned to a release tag, bumped by hand) with its home-manager module and user service; the Parakeet model is

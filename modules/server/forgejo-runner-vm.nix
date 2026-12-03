@@ -22,6 +22,7 @@ let
     mkIf
     mkMerge
     mkOption
+    recursiveUpdate
     stringLength
     types
     ;
@@ -66,6 +67,8 @@ let
   varImage = "var.img";
   # The VM's journal on the host (shared below), read by Alloy (server.alloy)
   journalDir = "${stateDir}/${vmName}/journal";
+  # Fixed port of the runner's cache proxy (actions/cache), so the guest firewall can let job containers reach it
+  cacheProxyPort = 42000;
 
   guest =
     { config, ... }:
@@ -162,12 +165,30 @@ let
         networkConfig.LinkLocalAddressing = "no";
       };
 
-      virtualisation.docker.enable = true;
+      virtualisation.docker = {
+        enable = true;
+        # Job images pile up on /var otherwise; --all also takes images no container uses right now
+        autoPrune = {
+          enable = true;
+          dates = "weekly";
+          flags = [ "--all" ];
+        };
+      };
+      # Job containers sit on per-workflow bridges (br-<id>) and reach the cache proxy on the VM's address.
+      # Without this the guest firewall drops them and actions/cache times out (nix:host jobs connect locally).
+      networking.firewall.interfaces."br-+".allowedTCPPorts = [ cacheProxyPort ];
 
-      nix.settings.experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
+      nix.settings = {
+        experimental-features = [
+          "nix-command"
+          "flakes"
+        ];
+        # Collect garbage during builds once the store overlay runs low (it is reset anyway when the VM's
+        # system changes). GC also deletes unregistered paths, so the host's store paths outside the VM's own
+        # closure become whiteouts in the overlay; harmless, the VM could not use them without registering anyway.
+        min-free = 2 * 1024 * 1024 * 1024;
+        max-free = 8 * 1024 * 1024 * 1024;
+      };
       # Build directories on the /var volume, not in the RAM-backed root
       systemd.services.nix-daemon.environment.TMPDIR = "/var/tmp";
 
@@ -175,7 +196,7 @@ let
         package = pinned.forgejo-runner;
         instances.${name} = {
           enable = true;
-          settings = inst.runnerSettings;
+          settings = recursiveUpdate inst.runnerSettings { cache.proxy_port = cacheProxyPort; };
           secrets.server.connections.forgejo.token_url = "${secretMount}/${baseNameOf inst.secretFile}";
           hostPackages = with pkgs; [
             bash

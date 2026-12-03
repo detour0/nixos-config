@@ -90,11 +90,11 @@ let
             if config.vm then
               [
                 "nix:host"
-                "docker:docker://node:22-bookworm"
+                "docker:docker://node:24-trixie"
               ]
             else
-              [ "docker:docker://node:22-bookworm" ];
-          defaultText = ''[ "nix:host" "docker:docker://node:22-bookworm" ] with vm, else the docker label only'';
+              [ "docker:docker://node:24-trixie" ];
+          defaultText = ''[ "nix:host" "docker:docker://node:24-trixie" ] with vm, else the docker label only'';
         };
         capacity = mkOption {
           type = types.ints.positive;
