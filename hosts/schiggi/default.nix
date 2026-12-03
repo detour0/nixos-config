@@ -61,6 +61,11 @@ in
 
   server.alloy.docker = true;
 
+  server.prometheus.nodeTargets = map (h: "${inputs.nix-secrets.networking.${h}.netbirdIp}:9100") [
+    "mrmime"
+    "digda"
+  ];
+
   profile = {
     monitor = {
       enable = true;
