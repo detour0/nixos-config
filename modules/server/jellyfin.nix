@@ -43,7 +43,7 @@ in
       # Unstable on purpose (12.x, unpinned): `nix flake update` can run a database migration.
       # Back up /var/lib/jellyfin before updating nixpkgs-unstable.
       package = pkgsUnstable.jellyfin;
-      # Opens 8096 on every interface; only wt0 below
+      # Opens 8096 on every interface; netbird access policies handle this.
       openFirewall = false;
 
       # Skylake iGPU (HD 530): H.264 and HEVC 8-bit in hardware. Only used for video.
@@ -60,9 +60,6 @@ in
     };
 
     systemd.services.jellyfin.serviceConfig.MemoryMax = cfg.memoryMax;
-
-    # netbird only. Docker bridges are trusted interfaces, so containers on this host can reach it too.
-    networking.firewall.interfaces.wt0.allowedTCPPorts = [ 8096 ];
 
     # World-readable so the jellyfin user can read it; music goes to ${cfg.mediaDir}/music
     systemd.tmpfiles.rules = [

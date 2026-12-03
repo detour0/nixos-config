@@ -33,6 +33,13 @@ in
       default = "60d";
       description = "How long to retain metrics.";
     };
+
+    nodeTargets = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      example = [ "<netbird-ip>:9100" ];
+      description = "Node exporters on other hosts (server.nodeExporter), scraped in the same job as the local one.";
+    };
   };
 
   config = mkIf cfg.enable {
@@ -66,7 +73,7 @@ in
         }
         {
           job_name = "node-machine-wide";
-          static_configs = [ { targets = [ "${cfg.listenAddress}:9100" ]; } ];
+          static_configs = [ { targets = [ "${cfg.listenAddress}:9100" ] ++ cfg.nodeTargets; } ];
         }
       ];
     };

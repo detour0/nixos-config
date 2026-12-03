@@ -10,6 +10,7 @@ in
     ../../modules/system
     ../../modules/system/sops-mrmime.nix
     ../../modules/profiles
+    ../../modules/server/node-exporter.nix
     ../../users/dt.nix
   ];
 
@@ -30,6 +31,12 @@ in
   ];
 
   features.netbird.enable = true;
+
+  # Metrics for the Prometheus on schiggi
+  server.nodeExporter = {
+    enable = true;
+    listenAddress = inputs.nix-secrets.networking.mrmime.netbirdIp;
+  };
 
   profile.core = {
     enable = true;

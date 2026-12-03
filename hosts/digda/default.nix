@@ -10,6 +10,7 @@ in
     ../../modules/system
     ../../modules/system/sops-digda.nix
     ../../modules/system/crowdsec-firewall-bouncer.nix
+    ../../modules/server/node-exporter.nix
     ../../modules/profiles
     ../../users/keeper.nix
   ];
@@ -40,6 +41,12 @@ in
   };
 
   features.netbird.enable = true;
+
+  # Metrics for the Prometheus on schiggi
+  server.nodeExporter = {
+    enable = true;
+    listenAddress = inputs.nix-secrets.networking.digda.netbirdIp;
+  };
 
   profile = {
     core = {
