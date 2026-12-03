@@ -69,6 +69,7 @@ in
       ask.enable = true;
       fj.enable = true;
       logcli.enable = true;
+      grafanaMcp.enable = true;
       containers = {
         enable = true;
         runtime = "docker";

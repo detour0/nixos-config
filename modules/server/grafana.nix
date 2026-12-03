@@ -91,6 +91,8 @@ in
         datasources.settings.datasources =
           (optional promCfg.enable {
             name = "Prometheus";
+            # fixed, like Loki's; the uid Grafana once generated, which existing dashboards reference
+            uid = "PBFA97CFB590B2093";
             type = "prometheus";
             access = "proxy";
             url = "http://${promCfg.listenAddress}:${toString promCfg.port}";
