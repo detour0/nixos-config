@@ -183,6 +183,7 @@ let
             curl
             findutils
             gawk
+            git # actions/checkout: without it a tarball, no history (the PR check needs it)
             gnugrep
             gnused
             gnutar
