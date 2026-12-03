@@ -127,11 +127,11 @@
       },
       "locked": {
         "dir": "git-hooks",
-        "lastModified": 1795953439,
-        "narHash": "sha256-ApY2IvsTSpwEFXal1zCbYQf6BPNorF760lQom5ILVM8=",
+        "lastModified": 1796326658,
+        "narHash": "sha256-3WbYbC/tAceckiO4A/mzEQwENBttM0B9yd9N4KPdukQ=",
         "ref": "refs/heads/main",
-        "rev": "97024a91853f067a8b66dd47ee93cebc494554a5",
-        "revCount": 12,
+        "rev": "a3d025cf2f1f3a014a55dd334faf60fbd43f1fa7",
+        "revCount": 14,
         "type": "git",
         "url": "ssh://forgejo/homelab/templates.git"
       },

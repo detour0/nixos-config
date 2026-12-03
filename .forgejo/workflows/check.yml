@@ -1,0 +1,27 @@
+# The pull request check: the central and this repo's git hooks, replayed on the PR (templates/git-hooks/lib/ci).
+# Copied from templates/git-hooks/repo as is; this repo's extra checks go into bin/git_hooks/ci.
+name: check
+on:
+  pull_request:
+jobs:
+  check:
+    runs-on: nix
+    env:
+      BASE: ${{ github.base_ref }}
+      BRANCH: ${{ github.head_ref }}
+      # Read-only token of the org (Actions secret): the job's own token reads this repo only, not the flake inputs
+      CI_READ_TOKEN: ${{ secrets.CI_READ_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Flake inputs git+ssh://forgejo/<owner>/<repo> -> Forgejo over http(s) with the token. A per-job global config:
+      # the runner's own ~/.gitconfig outlives the job.
+      - run: |
+          cfg=$(mktemp)
+          git config --file "$cfg" url."$SERVER_URL/".insteadOf ssh://forgejo/
+          git config --file "$cfg" credential.helper '!f() { echo username=ci; echo "password=$CI_READ_TOKEN"; }; f'
+          echo "GIT_CONFIG_GLOBAL=$cfg" >>"$GITHUB_ENV"
+        env:
+          SERVER_URL: ${{ github.server_url }}
+      - run: nix run --inputs-from . githooks#ci -- "origin/$BASE" "$BRANCH"

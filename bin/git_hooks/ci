@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# ci, this repo's part of the pull request check (templates/git-hooks/lib/ci): runs after the replayed hooks, with
+# the PR's whole diff staged. Evaluates every host unless the PR only touches Markdown.
+set -uo pipefail
+. "$HOOKS_LIB/common.sh"
+
+staged_files | grep -qvE '\.md$' || exit 0
+# toplevel.drvPath, not nix flake check --no-build: that forbids the fetch the sway module needs at eval time
+# (import from derivation, Cargo.lock of sway-workrooms); this one fetches it and builds nothing else.
+for h in $(nix eval --raw .#nixosConfigurations --apply 'c: toString (builtins.attrNames c)'); do
+  echo "eval $h" >&2
+  nix eval --raw ".#nixosConfigurations.$h.config.system.build.toplevel.drvPath" >/dev/null ||
+    fail eval "$h doesn't evaluate (above)"
+done
+
+finish
