@@ -59,6 +59,8 @@ in
     owner = dt.name;
   };
 
+  server.alloy.docker = true;
+
   profile = {
     monitor = {
       enable = true;

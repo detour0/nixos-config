@@ -98,6 +98,7 @@ in
           })
           ++ (optional lokiCfg.enable {
             name = "Loki";
+            uid = "loki"; # fixed: the agents' logcli wrapper queries /api/datasources/proxy/uid/loki
             type = "loki";
             access = "proxy";
             url = "http://${lokiCfg.listenAddress}:${toString lokiCfg.port}";

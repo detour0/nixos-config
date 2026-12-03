@@ -188,7 +188,11 @@ in
         service.DISABLE_REGISTRATION = true;
         # New repos start private (the checkbox is pre-ticked; it can still be unticked per repo)
         repository.DEFAULT_PRIVATE = "private";
-        actions.ENABLED = true;
+        actions = {
+          ENABLED = true;
+          # Plain files, so Alloy (server.alloy) can tail the job logs
+          LOG_COMPRESSION = "none";
+        };
         session.COOKIE_SECURE = true;
       };
     };

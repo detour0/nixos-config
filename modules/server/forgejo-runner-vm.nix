@@ -64,6 +64,8 @@ let
     "nix-var.img"
   ];
   varImage = "var.img";
+  # The VM's journal on the host (shared below), read by Alloy (server.alloy)
+  journalDir = "${stateDir}/${vmName}/journal";
 
   guest =
     { config, ... }:
@@ -101,6 +103,13 @@ let
             proto = "virtiofs";
             readOnly = true;
           }
+          {
+            # microvm.machineId keeps the journal in one directory across boots
+            tag = "journal";
+            source = journalDir;
+            mountPoint = "/var/log/journal";
+            proto = "virtiofs";
+          }
         ];
         writableStoreOverlay = "/nix/.rw-store";
         volumes = [
@@ -135,6 +144,8 @@ let
       # The database must be there when the boot registers the system's paths in it
       fileSystems."/nix/var".neededForBoot = true;
       fileSystems."/var".neededForBoot = true;
+      # Below the host's 128M tmpfs (journalDir) and journald's default 15% kept free; the oldest files go first
+      services.journald.extraConfig = "SystemMaxUse=96M";
 
       networking = {
         useNetworkd = true;
@@ -279,6 +290,21 @@ in
           iptables -w -t raw -D PREROUTING -i ${tap} -j forgejo-runner-vm 2>/dev/null || true
           ip6tables -w -t raw -D PREROUTING -i ${tap} -j DROP 2>/dev/null || true
         '';
+      };
+
+      # The only host directory the VM can write to: a RAM disk, so a job (root in the VM) can neither fill the
+      # host's disk nor leave setuid binaries or device nodes there. Emptied on reboot; Alloy has shipped it by then.
+      fileSystems.${journalDir} = {
+        device = "none";
+        fsType = "tmpfs";
+        options = [
+          "size=128M"
+          "nr_inodes=10k"
+          "mode=0755"
+          "nosuid"
+          "nodev"
+          "noexec"
+        ];
       };
 
       environment.systemPackages = [ wipe ];

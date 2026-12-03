@@ -15,9 +15,10 @@ in
     ../server/grafana.nix
     ../server/prometheus.nix
     ../server/loki.nix
+    ../server/alloy.nix
   ];
 
-  options.profile.monitor = mkProfileOptions config "Monitor stack graf/prom/loki" {
+  options.profile.monitor = mkProfileOptions config "Monitor stack graf/prom/loki/alloy" {
     listenAddress = mkOption {
       type = types.str;
       default = localhost;
@@ -31,7 +32,8 @@ in
         inherit (cfg) listenAddress;
       };
       prometheus.enable = true;
-      loki.enable = false;
+      loki.enable = true;
+      alloy.enable = true;
     };
   };
 }
