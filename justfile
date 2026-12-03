@@ -21,6 +21,12 @@ d +hosts:
       if [ "$h" = "{{self}}" ]; then apply_self=1
       else echo "unknown host: $h (known: {{self}} {{servers}}, or all)" >&2; exit 1; fi
     done
+    if [ $apply_self = 1 ]; then
+      # ask for the sudo password now, not after the server deploys, and keep it cached until the end
+      sudo -v
+      while sleep 60; do sudo -n -v || exit; done &
+      trap 'kill $! 2>/dev/null' EXIT
+    fi
     if [ ${#targets[@]} -gt 0 ]; then deploy --skip-checks --targets "${targets[@]}"; fi
     if [ $apply_self = 1 ]; then sudo nixos-rebuild switch --flake .#{{self}}; fi
 
