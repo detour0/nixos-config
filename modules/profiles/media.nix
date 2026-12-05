@@ -10,10 +10,13 @@ let
   inherit (lib) mkIf mkProfileHome mkProfileOptions;
   cfg = config.profile.media;
 
+  # 15.0.0, newer than any nixpkgs; drop for pkgs.tauon once nixpkgs ships 15.x.
+  tauon = pkgs.callPackage ../../pkgs/tauon/package.nix { };
+
   # Tauon's default keymap with a few changes. Tauon only reads input.txt (no defaults behind it),
   # so start from the template the package ships and swap lines, failing the build if one is gone.
   tauonKeymap = pkgs.runCommand "tauon-input.txt" { } ''
-    template=$(find ${pkgs.tauon} -path '*/tauon/templates/input.txt' | head -n1)
+    template=$(find ${tauon} -path '*/tauon/templates/input.txt' | head -n1)
     cat > drop <<'EOF'
     random-track-start /
     quick-find \
@@ -50,8 +53,9 @@ in
         tauon
       ];
 
-      # Tauon copies its template here on first start; force replaces that copy.
-      xdg.dataFile."TauonMusicBox/input.txt" = {
+      # Tauon copies its template here on first start; force replaces that copy. Since 15.0.0 it lives in the
+      # config dir (Tauon moves an old one from ~/.local/share/TauonMusicBox, unless this one is already there).
+      xdg.configFile."TauonMusicBox/input.txt" = {
         source = tauonKeymap;
         force = true;
       };

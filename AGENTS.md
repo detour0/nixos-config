@@ -82,6 +82,8 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
 - `modules/features/home/voxtype.nix` (`profile.desktop.dictation`): voxtype dictation from the `voxtype` flake input
   (pinned to a release tag, bumped by hand) with its home-manager module and user service; the Parakeet model is
   fetched into the store. The hold-to-talk `bindsym` pair is in `dotfiles/sway/config`.
+- `pkgs/<name>/package.nix`: own package recipes, used through `pkgs.callPackage` where needed. Today `tauon` 15.0.0
+  (nixpkgs master's recipe bumped; used in `modules/profiles/media.nix`), to drop once nixpkgs ships it.
 - `dotfiles/`, `assets/`: raw config files and wallpapers.
 
 `.old/`: retired hosts, modules and dotfiles, wired into nothing. Ignore it: don't read, use or edit it.
