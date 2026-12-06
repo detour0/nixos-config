@@ -3,17 +3,16 @@ let
   cfg = config.server.nodeExporter;
   inherit (lib)
     mkIf
-    mkDefault
     mkEnableOption
     mkOption
     types
     ;
 in
 {
-  # Node exporter for a host without its own Prometheus: the Prometheus on schiggi scrapes it over NetBird
-  # (server.prometheus.nodeTargets).
+  # Node exporter on the NetBird IP, scraped by the observability stack's Prometheus: on its own host directly,
+  # from other hosts through server.observability.prometheus.nodeTargets.
   options.server.nodeExporter = {
-    enable = mkEnableOption "node exporter, scraped from another host over NetBird";
+    enable = mkEnableOption "node exporter, scraped by Prometheus over NetBird";
 
     listenAddress = mkOption {
       type = types.str;
@@ -33,8 +32,14 @@ in
       inherit (cfg) listenAddress port;
     };
 
-    # The NetBird IP exists only once the NetBird interface is up; let the exporter bind to it before that.
-    boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = mkDefault 1;
+    # The NetBird IP exists only once the NetBird interface is up; the host must let the exporter bind to it
+    # before that. Set by the host, not here: it's host-wide and other services rely on it too.
+    assertions = [
+      {
+        assertion = toString (config.boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" or 0) == "1";
+        message = "server.nodeExporter listens on ${cfg.listenAddress} (NetBird), which may not exist yet at boot: set boot.kernel.sysctl.\"net.ipv4.ip_nonlocal_bind\" = 1 in this host's config.";
+      }
+    ];
 
     # NetBird only; a NetBird access policy limits it to schiggi
     networking.firewall.interfaces.${config.services.netbird.clients.wt0.interface}.allowedTCPPorts = [

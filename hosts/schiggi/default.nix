@@ -5,6 +5,7 @@
 }:
 let
   inherit (config.myUsers) dt;
+  observabilityProxy = "http://${inputs.nix-secrets.networking.machoke.netbirdIp}:${toString config.server.observability.proxy.port}";
 in
 {
   imports = [
@@ -16,6 +17,7 @@ in
     ../../modules/server/forgejo.nix
     ../../modules/server/forgejo-runner.nix
     ../../modules/server/jellyfin.nix
+    ../../modules/server/node-exporter.nix
     ../../users/dt.nix
   ];
 
@@ -61,11 +63,17 @@ in
 
   server.alloy.docker = true;
 
-  server.prometheus.nodeTargets = map (h: "${inputs.nix-secrets.networking.${h}.netbirdIp}:9100") [
-    "mrmime"
-    "digda"
-    "machoke"
-  ];
+  # Scraped by the Prometheus on machoke
+  server.nodeExporter = {
+    enable = true;
+    listenAddress = inputs.nix-secrets.networking.schiggi.netbirdIp;
+  };
+
+  # Logs and metrics live on machoke (server.observability there): Grafana reads and the collector pushes
+  # through its proxy, with the tokens from sops
+  server.observability.enable = false;
+  server.grafana.observabilityUrl = observabilityProxy;
+  server.alloy.gatewayUrl = observabilityProxy;
 
   profile = {
     monitor = {

@@ -7,7 +7,7 @@
 let
   token = osConfig.sops.secrets.GRAFANA_AGENT_TOKEN.path;
   # Loki itself listens on schiggi's 127.0.0.1 only; queries go through Grafana's datasource proxy with the
-  # agents' service account token. The logs are redacted on the way in (server.loki gateway).
+  # agents' service account token. The logs are redacted on the way in (log gateway, server.observability).
   wrapper = pkgs.writeShellApplication {
     name = "logcli";
     text = ''

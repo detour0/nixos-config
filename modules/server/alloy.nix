@@ -1,5 +1,5 @@
 # Log collector (server.alloy): this host's journal, Forgejo's Actions logs and its Docker containers, pushed to
-# the log gateway (server.loki), which redacts secrets before anything reaches Loki.
+# the log gateway (server.observability), which redacts secrets before anything reaches Loki.
 {
   config,
   lib,
@@ -23,6 +23,8 @@ let
   fjData = "${config.services.forgejo.stateDir}/data";
   actionsLog = "${fjData}/actions_log";
   inherit (cfg) docker;
+  # Without a local stack, the gateway sits behind another host's proxy, which wants the write token
+  remote = !config.server.observability.enable;
   # Read-only Docker API for Alloy (socket proxy below): never the real socket, which is root-equivalent
   proxyDir = "/run/docker-log-proxy";
   # microVMs that share their journal with the host (e.g. the Forgejo runner VM)
@@ -35,17 +37,27 @@ in
   options.server.alloy = {
     enable = mkEnableOption "Alloy log collector";
     gatewayUrl = mkOption {
-      type = types.str;
-      default = "http://127.0.0.1:${toString config.server.loki.gatewayPort}";
-      defaultText = "the local gateway (server.loki)";
-      description = "Log gateway that redacts and stores the logs: on another host, its NetBird address.";
+      type = types.nullOr types.str;
+      default =
+        if remote then null else "http://127.0.0.1:${toString config.server.observability.logGateway.port}";
+      defaultText = "the local log gateway (server.observability), else none";
+      example = "http://<netbird-ip>:3100";
+      description = "Log gateway that redacts and stores the logs: on another host, its proxy (server.observability.proxy).";
     };
     docker = mkEnableOption "logs of the host's Docker containers (through a read-only socket proxy)";
   };
 
   config = mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = cfg.gatewayUrl != null;
+        message = "server.alloy: no local observability stack, so set server.alloy.gatewayUrl to another host's proxy.";
+      }
+    ];
+    sops.secrets.loki_write_token = mkIf remote { owner = "alloy"; };
+
     services.alloy.enable = true;
-    # The WAL of loki.write (here and in the gateway, server.loki) is experimental in Alloy 1.22
+    # The WAL of loki.write (here and in the log gateway, server.observability) is experimental in Alloy 1.22
     services.alloy.extraFlags = [ "--stability.level=experimental" ];
     # A fixed user instead of DynamicUser, so the ACLs below can name it
     users.users.alloy = {
@@ -66,7 +78,7 @@ in
     environment.etc."alloy/collector.alloy".text = ''
       loki.write "gateway" {
         endpoint {
-          url = "${cfg.gatewayUrl}/loki/api/v1/push"
+          url = "${cfg.gatewayUrl}/loki/api/v1/push"${optionalString remote "\n    bearer_token_file = \"${config.sops.secrets.loki_write_token.path}\""}
         }
         // Queue on disk under /var/lib/alloy, so entries survive an Alloy restart or a gateway outage (up to
         // max_segment_age, 1h). Holds lines before redaction, like the journal does. Experimental in 1.22.

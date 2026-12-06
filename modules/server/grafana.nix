@@ -11,11 +11,18 @@ let
     mkEnableOption
     mkOption
     types
-    optional
+    optionals
+    recursiveUpdate
     ;
   cfg = config.server.grafana;
-  promCfg = config.server.prometheus;
-  lokiCfg = config.server.loki;
+  obs = config.server.observability;
+  remote = cfg.observabilityUrl != null;
+  # Remote stack: its proxy (server.observability.proxy) wants the read token
+  auth = lib.optionalAttrs remote {
+    jsonData.httpHeaderName1 = "Authorization";
+    secureJsonData.httpHeaderValue1 = "Bearer $__file{${config.sops.secrets.loki_read_token.path}}";
+  };
+  url = local: if remote then cfg.observabilityUrl else "http://127.0.0.1:${toString local.port}";
 in
 {
   options.server.grafana = {
@@ -30,6 +37,13 @@ in
       type = types.port;
       default = 3000;
     };
+
+    observabilityUrl = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "http://<netbird-ip>:3100";
+      description = "Proxy of the observability stack on another host (server.observability.proxy), for both datasources. null: this host's stack, if enabled.";
+    };
   };
 
   config = mkIf cfg.enable {
@@ -41,6 +55,11 @@ in
         mode = "0440";
       };
       grafana_oauth_client_secret = {
+        owner = "grafana";
+        group = "grafana";
+        mode = "0440";
+      };
+      loki_read_token = mkIf remote {
         owner = "grafana";
         group = "grafana";
         mode = "0440";
@@ -99,22 +118,25 @@ in
       provision = {
         # Grafana can't change a provisioned datasource's uid (startup fails with "data source not found"): to
         # change one, delete it once with datasources.settings.deleteDatasources, then drop that again.
-        datasources.settings.datasources =
-          (optional promCfg.enable {
-            name = "Prometheus";
-            uid = "prometheus"; # fixed, like Loki's: stable references from agents and dashboards
-            type = "prometheus";
-            access = "proxy";
-            url = "http://${promCfg.listenAddress}:${toString promCfg.port}";
-            isDefault = true;
-          })
-          ++ (optional lokiCfg.enable {
-            name = "Loki";
-            uid = "loki"; # fixed: the agents' logcli wrapper queries /api/datasources/proxy/uid/loki
-            type = "loki";
-            access = "proxy";
-            url = "http://${lokiCfg.listenAddress}:${toString lokiCfg.port}";
-          });
+        datasources.settings.datasources = map (recursiveUpdate auth) (
+          optionals (remote || obs.enable) [
+            {
+              name = "Prometheus";
+              uid = "prometheus"; # fixed, like Loki's: stable references from agents and dashboards
+              type = "prometheus";
+              access = "proxy";
+              url = url obs.prometheus;
+              isDefault = true;
+            }
+            {
+              name = "Loki";
+              uid = "loki"; # fixed: the agents' logcli wrapper queries /api/datasources/proxy/uid/loki
+              type = "loki";
+              access = "proxy";
+              url = url obs.loki;
+            }
+          ]
+        );
       };
     };
   };

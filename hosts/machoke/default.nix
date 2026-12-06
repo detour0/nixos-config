@@ -11,6 +11,8 @@ in
     ../../modules/system/sops-machoke.nix
     ../../modules/profiles
     ../../modules/server/node-exporter.nix
+    ../../modules/server/observability
+    ../../modules/server/alloy.nix
     ../../users/dt.nix
   ];
 
@@ -42,11 +44,29 @@ in
 
   features.netbird.enable = true;
 
-  # Metrics for the Prometheus on schiggi
+  # Services that listen on the NetBird IP bind it before nb-wt0 is up (node exporter, observability proxy)
+  boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
+
+  # Scraped by the local Prometheus
   server.nodeExporter = {
     enable = true;
     listenAddress = inputs.nix-secrets.networking.machoke.netbirdIp;
   };
+
+  # Logs and metrics of every host. Grafana (schiggi) reads and collectors push through the proxy, with the
+  # tokens from sops; a NetBird access policy limits port 3100 to schiggi.
+  server.observability = {
+    enable = true;
+    proxy.listenAddress = inputs.nix-secrets.networking.machoke.netbirdIp;
+    # Their NetBird access policies allow machoke on 9100
+    prometheus.nodeTargets = map (h: "${inputs.nix-secrets.networking.${h}.netbirdIp}:9100") [
+      "schiggi"
+      "digda"
+      "mrmime"
+    ];
+  };
+  # This host's own logs, to the local log gateway
+  server.alloy.enable = true;
 
   # Only the keys declared here log in (root: deploy, dt: dt); ~/.ssh/authorized_keys is ignored
   services.openssh.authorizedKeysInHomedir = false;

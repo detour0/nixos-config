@@ -13,8 +13,7 @@ in
 {
   imports = [
     ../server/grafana.nix
-    ../server/prometheus.nix
-    ../server/loki.nix
+    ../server/observability
     ../server/alloy.nix
   ];
 
@@ -31,8 +30,8 @@ in
         enable = true;
         inherit (cfg) listenAddress;
       };
-      prometheus.enable = true;
-      loki.enable = true;
+      # Off on a host whose Grafana reads another host's stack (server.grafana.observabilityUrl)
+      observability.enable = lib.mkDefault true;
       alloy.enable = true;
     };
   };

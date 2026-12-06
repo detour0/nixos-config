@@ -49,12 +49,17 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
 - `modules/features/*.nix`: system modules behind `features.<name>.enable`, imported by the profile that
   switches them on.
 - `modules/features/home/`: plain home-manager modules, imported by profiles.
-- `modules/server/`: server services behind `server.<name>.enable` (grafana, loki, prometheus, alloy), switched on by
-  `profile.monitor`. Logs: `alloy.nix` (collector: journal, journals of microVMs that share theirs (runner VM), Forgejo Actions logs, Docker via a read-only socket proxy
-  with `server.alloy.docker`) pushes to the gateway in `loki.nix` (Alloy on 127.0.0.1:3101), whose `loki.secretfilter`
-  (rules: `secretfilter.toml`) turns secrets into `<rule:sha1>` before Loki; Loki itself listens on 127.0.0.1 only.
-  Metrics of other hosts: `node-exporter.nix` (`server.nodeExporter`, imported by the host) listens on the NetBird IP,
-  port open on the NetBird interface `nb-wt0` (a NetBird access policy limits it to schiggi); schiggi scrapes it via `server.prometheus.nodeTargets` (job `node-machine-wide`).
+- `modules/server/`: server services behind `server.<name>.enable` (grafana, observability, alloy), switched on by
+  `profile.monitor`. `observability/` (`server.observability.enable`) is the whole stack, on 127.0.0.1: Loki, the log
+  gateway (`log-gateway.nix`, Alloy on 3101, the only way into Loki: its `loki.secretfilter`, rules `secretfilter.toml`,
+  turns secrets into `<rule:sha1>`), Prometheus, and `proxy.nix` (nginx on `proxy.listenAddress`, the NetBird IP:3100,
+  only if set): push with sops `loki_write_token` goes to the gateway, Loki/Prometheus read API with `loki_read_token`,
+  the rest is 403. Clients of a remote stack: `server.alloy.gatewayUrl` and `server.grafana.observabilityUrl` (both
+  the proxy URL; they take the matching token from sops). Logs: `alloy.nix` (collector: journal, journals of microVMs that share theirs (runner VM), Forgejo Actions logs, Docker via a read-only socket proxy
+  with `server.alloy.docker`) pushes to the gateway.
+  Metrics: `node-exporter.nix` (`server.nodeExporter`, imported by the host) listens on the NetBird IP,
+  port open on the NetBird interface `nb-wt0` (a NetBird access policy limits who reaches it); Prometheus scrapes its own host's exporter and `server.observability.prometheus.nodeTargets` (job `node-machine-wide`).
+  Services on the NetBird IP assert `net.ipv4.ip_nonlocal_bind = 1`; the host sets it.
   Agents query through Grafana with `logcli` (`profile.dev.logcli`) and `mcp-grafana` (`profile.dev.grafanaMcp`, started from the home repo's `.mcp.json`), both with the token `GRAFANA_AGENT_TOKEN`. Datasource uids are fixed: `loki`, `prometheus`. `postgres.nix` has no switch; the host imports it and sets `server.postgres.user` (the login user with CREATEDB).
   `jellyfin.nix` (`server.jellyfin`) is imported by schiggi directly: `pkgsUnstable.jellyfin`, unpinned on purpose, so back up
   `/var/lib/jellyfin` before updating nixpkgs-unstable (12.x updates can migrate the database). Port 8096 is open on `wt0` only;
