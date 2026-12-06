@@ -45,6 +45,8 @@ in
 
   config = mkIf cfg.enable {
     services.alloy.enable = true;
+    # The WAL of loki.write (here and in the gateway, server.loki) is experimental in Alloy 1.22
+    services.alloy.extraFlags = [ "--stability.level=experimental" ];
     # A fixed user instead of DynamicUser, so the ACLs below can name it
     users.users.alloy = {
       isSystemUser = true;
@@ -65,6 +67,11 @@ in
       loki.write "gateway" {
         endpoint {
           url = "${cfg.gatewayUrl}/loki/api/v1/push"
+        }
+        // Queue on disk under /var/lib/alloy, so entries survive an Alloy restart or a gateway outage (up to
+        // max_segment_age, 1h). Holds lines before redaction, like the journal does. Experimental in 1.22.
+        wal {
+          enabled = true
         }
       }
 

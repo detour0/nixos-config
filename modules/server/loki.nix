@@ -41,6 +41,10 @@ in
     # The gateway: one secret filter for every stream, so Loki and its readers (Grafana, agents) see only aliases.
     # shortcut: listens on 127.0.0.1 only; for collectors on other hosts, listen on NetBird and allow just their IPs.
     services.alloy.enable = true;
+    # The WAL below is experimental in Alloy 1.22; the collector (server.alloy) sets this flag when it runs
+    services.alloy.extraFlags = lib.mkIf (!config.server.alloy.enable) [
+      "--stability.level=experimental"
+    ];
     environment.etc."alloy/gateway.alloy".text = ''
       loki.source.api "gateway" {
         http {
@@ -62,6 +66,10 @@ in
       loki.write "loki" {
         endpoint {
           url = "http://${cfg.listenAddress}:${toString cfg.port}/loki/api/v1/push"
+        }
+        // Queue on disk (already redacted), so a Loki restart doesn't drop what is in flight. Experimental in 1.22.
+        wal {
+          enabled = true
         }
       }
     '';
