@@ -64,6 +64,10 @@ in
       "digda"
       "mrmime"
     ];
+    # server.cadvisor on these hosts; their NetBird access policies allow machoke on 9338
+    prometheus.cadvisorTargets = map (h: "${inputs.nix-secrets.networking.${h}.netbirdIp}:9338") [
+      "schiggi"
+    ];
   };
   # This host's own logs, to the local log gateway
   server.alloy.enable = true;

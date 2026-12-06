@@ -61,7 +61,12 @@ in
           };
         };
 
+        # Grafana's Logs Drilldown: log patterns per stream
+        pattern_ingester.enabled = true;
+
         limits_config = {
+          # Logs Drilldown: log volume per label
+          volume_enabled = true;
           reject_old_samples = true;
           reject_old_samples_max_age = "168h";
           retention_period = "8640h"; # 360 days

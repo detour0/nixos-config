@@ -18,6 +18,7 @@ in
     ../../modules/server/forgejo-runner.nix
     ../../modules/server/jellyfin.nix
     ../../modules/server/node-exporter.nix
+    ../../modules/server/cadvisor.nix
     ../../users/dt.nix
   ];
 
@@ -62,6 +63,13 @@ in
   };
 
   server.alloy.docker = true;
+
+  # Container metrics, scraped by the Prometheus on machoke (its NetBird access policy allows machoke on 9338)
+  server.cadvisor = {
+    enable = true;
+    listenAddress = inputs.nix-secrets.networking.schiggi.netbirdIp;
+    scrapers = [ inputs.nix-secrets.networking.machoke.netbirdIp ];
+  };
 
   # Scraped by the Prometheus on machoke
   server.nodeExporter = {

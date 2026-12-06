@@ -59,6 +59,11 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   with `server.alloy.docker`) pushes to the gateway.
   Metrics: `node-exporter.nix` (`server.nodeExporter`, imported by the host) listens on the NetBird IP,
   port open on the NetBird interface `nb-wt0` (a NetBird access policy limits who reaches it); Prometheus scrapes its own host's exporter and `server.observability.prometheus.nodeTargets` (job `node-machine-wide`).
+  Container metrics: `cadvisor.nix` (`server.cadvisor`, imported by the host, schiggi) on the NetBird IP:9338, open only to
+  `server.cadvisor.scrapers` (machoke) and localhost; machoke scrapes it through `server.observability.prometheus.cadvisorTargets`
+  (job `cadvisor`). It runs as root (Docker's containerd image store needs containerd's socket, which no read-only proxy
+  covers), so its unit is sandboxed. Test: `just test cadvisor`. Loki has the pattern ingester and volume queries on for
+  Grafana's Logs Drilldown.
   Services on the NetBird IP assert `net.ipv4.ip_nonlocal_bind = 1`; the host sets it.
   Agents query through Grafana with `logcli` (`profile.dev.logcli`) and `mcp-grafana` (`profile.dev.grafanaMcp`, started from the home repo's `.mcp.json`), both with the token `GRAFANA_AGENT_TOKEN`. Datasource uids are fixed: `loki`, `prometheus`. `postgres.nix` has no switch; the host imports it and sets `server.postgres.user` (the login user with CREATEDB).
   `jellyfin.nix` (`server.jellyfin`) is imported by schiggi directly: `pkgsUnstable.jellyfin`, unpinned on purpose, so back up

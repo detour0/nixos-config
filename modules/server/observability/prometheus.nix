@@ -1,4 +1,5 @@
-# Prometheus on 127.0.0.1: scrapes this host's node exporter (server.nodeExporter) and nodeTargets. Read locally or
+# Prometheus on 127.0.0.1: scrapes this host's node exporter (server.nodeExporter) and nodeTargets, and the
+# cAdvisors (server.cadvisor) in cadvisorTargets. Read locally or
 # through the proxy (proxy.nix); nothing writes into it.
 {
   lib,
@@ -31,6 +32,13 @@ in
       example = [ "<netbird-ip>:9100" ];
       description = "Node exporters on other hosts (server.nodeExporter), scraped in the same job as the local one.";
     };
+
+    cadvisorTargets = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      example = [ "<netbird-ip>:9338" ];
+      description = "cAdvisors (server.cadvisor) to scrape, job cadvisor.";
+    };
   };
 
   config = lib.mkIf obs.enable {
@@ -54,7 +62,11 @@ in
             }
           ];
         }
-      ];
+      ]
+      ++ lib.optional (cfg.cadvisorTargets != [ ]) {
+        job_name = "cadvisor";
+        static_configs = [ { targets = cfg.cadvisorTargets; } ];
+      };
     };
   };
 }
