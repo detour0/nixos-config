@@ -64,6 +64,7 @@ in
   server.prometheus.nodeTargets = map (h: "${inputs.nix-secrets.networking.${h}.netbirdIp}:9100") [
     "mrmime"
     "digda"
+    "machoke"
   ];
 
   profile = {

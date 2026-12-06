@@ -117,6 +117,19 @@
           };
         };
 
+        machoke = nixpkgs.lib.nixosSystem {
+          modules = [
+            ./hosts/machoke
+            { nixpkgs.hostPlatform = "x86_64-linux"; }
+          ];
+          specialArgs = {
+            inherit inputs;
+            lib = myLib;
+            # Do not change from 26.05!
+            stateVersionH = "26.05";
+          };
+        };
+
         # Install stick (hosts/installer), not a machine
         installer = nixpkgs.lib.nixosSystem {
           modules = [
@@ -150,6 +163,14 @@
             sshUser = "root";
             remoteBuild = true;
             path = deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.mrmime;
+          };
+        };
+        machoke = {
+          hostname = "machoke"; # ssh alias (modules/profiles/core.nix)
+          profiles.system = {
+            sshUser = "root";
+            remoteBuild = true;
+            path = deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.machoke;
           };
         };
       };

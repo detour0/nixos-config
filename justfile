@@ -3,7 +3,7 @@
 # SSH keys have passphrases: ssh-agent asks once, then caches them.
 
 self := "shaundi"
-servers := "schiggi digda mrmime"
+servers := "schiggi digda mrmime machoke"
 
 # List recipes
 default:

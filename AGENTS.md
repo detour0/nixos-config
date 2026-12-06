@@ -8,6 +8,7 @@ Flake-based NixOS config with home-manager as a NixOS module (nixpkgs 26.05, plu
 | `schiggi` | headless server                              | dt     | deploy-rs (remote build) |
 | `digda`   | headless edge VPS (BIOS/GRUB, disko)         | keeper | deploy-rs (local build)  |
 | `mrmime`  | headless LAN box (UEFI, disko), OpenBao      | dt     | deploy-rs (local build)  |
+| `machoke` | headless compute server (UEFI, disko), GPU   | dt     | deploy-rs (remote build) |
 
 `installer` (`hosts/installer`) is no machine: the install ISO, minimal NixOS with sshd on and the dt and deploy
 public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.installer.config.system.build.isoImage`.

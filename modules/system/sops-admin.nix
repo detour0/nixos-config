@@ -1,7 +1,7 @@
 { inputs, ... }:
 let
   user = "dt";
-  inherit (inputs.nix-secrets.networking) schiggi mrmime;
+  inherit (inputs.nix-secrets.networking) schiggi mrmime machoke;
   key = name: {
     path = "/home/${user}/.ssh/id_ed25519_${name}";
     mode = "0600";
@@ -47,6 +47,10 @@ in
     knownHosts.mrmime = {
       hostNames = [ mrmime.netbirdIp ];
       publicKey = mrmime.hostKeyPub;
+    };
+    knownHosts.machoke = {
+      hostNames = [ machoke.netbirdIp ];
+      publicKey = machoke.hostKeyPub;
     };
   };
 
