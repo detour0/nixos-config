@@ -1,4 +1,9 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 {
   sops.secrets.crowdsecBouncerKey = {
     mode = "0600";
@@ -35,4 +40,8 @@
       RestartSec = "10s";
     };
   };
+
+  # The 26.11 module creates its register dir owned by crowdsec even without registerBouncer;
+  # that user doesn't exist here (the LAPI runs in Docker), so systemd-tmpfiles would log an error
+  systemd.tmpfiles.settings."10-crowdsec-firewall-bouncer" = lib.mkForce { };
 }

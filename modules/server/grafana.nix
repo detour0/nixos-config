@@ -1,6 +1,7 @@
 {
   lib,
   config,
+  pkgs,
   inputs,
   ...
 }:
@@ -51,6 +52,14 @@ in
 
     services.grafana = {
       enable = true;
+      # Grafana >= 13.1 no longer bundles the Loki and Prometheus datasources; without this list it
+      # downloads them (and the drilldown apps) from grafana.com at startup. Setting it turns preinstall off.
+      declarativePlugins = with pkgs.grafanaPlugins; [
+        prometheus
+        loki
+        grafana-lokiexplore-app # Logs Drilldown
+        grafana-metricsdrilldown-app # Metrics Drilldown
+      ];
 
       settings = {
         security.secret_key = "$__file{${config.sops.secrets.grafana_key.path}}";

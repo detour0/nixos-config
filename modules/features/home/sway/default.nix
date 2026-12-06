@@ -83,7 +83,7 @@ in
 
   # Only two rofi modes: apps and the window picker (script mode).
   # $mod+d opens drun, $mod+Tab opens windows; the switcher at the bottom toggles between them.
-  programs.rofi.extraConfig = {
+  programs.rofi.settings = {
     modi = "drun,windows:${window-picker}/bin/sway-window-picker";
     matching = "fuzzy";
     sort = true;

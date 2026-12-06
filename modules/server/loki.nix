@@ -41,8 +41,6 @@ in
     # The gateway: one secret filter for every stream, so Loki and its readers (Grafana, agents) see only aliases.
     # shortcut: listens on 127.0.0.1 only; for collectors on other hosts, listen on NetBird and allow just their IPs.
     services.alloy.enable = true;
-    # loki.secretfilter is still experimental in Alloy 1.16
-    services.alloy.extraFlags = [ "--stability.level=experimental" ];
     environment.etc."alloy/gateway.alloy".text = ''
       loki.source.api "gateway" {
         http {

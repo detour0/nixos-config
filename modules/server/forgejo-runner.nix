@@ -223,11 +223,7 @@ let
     };
 in
 {
-  # services.forgejo-runner is new in NixOS 26.11. Drop this import once schiggi is on 26.11.
-  imports = [
-    "${inputs.nixpkgs-unstable}/nixos/modules/services/continuous-integration/forgejo-runner.nix"
-    ./forgejo-runner-vm.nix
-  ];
+  imports = [ ./forgejo-runner-vm.nix ];
 
   options.server.forgejoRunners = mkOption {
     type = types.attrsOf (types.submodule instanceModule);

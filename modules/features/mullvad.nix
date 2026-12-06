@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 let
@@ -21,8 +20,8 @@ in
 
     services = {
       mullvad-vpn.enable = true;
-      # The default package is the CLI only; this one has the GUI
-      mullvad-vpn.package = pkgs.mullvad-vpn;
+      # The default package is the daemon and CLI only; the GUI is separate since 26.11
+      mullvad-vpn.gui.enable = true;
     };
   };
 }

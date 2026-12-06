@@ -8,6 +8,7 @@ in
 {
   # Also sets XCURSOR_THEME and XCURSOR_SIZE
   home.pointerCursor = cursor // {
+    enable = true;
     gtk.enable = true;
     size = 20;
   };

@@ -21,7 +21,7 @@ in
     bootloader.type = "dedicated";
   };
 
-  services.journald.storage = "persistent";
+  services.journald.settings.Journal.Storage = "persistent";
 
   # Only root (deploy-rs) and admins talk to the nix daemon; no service or other user can.
   # wheel is needed: home-manager activates as dt and uses the daemon. dt has sudo anyway.

@@ -46,6 +46,7 @@ in
 
   config = {
     nixpkgs.config.allowUnfree = true;
+    networking.firewall.checkReversePath = "strict"; # NixOS 26.11 default is "loose"
 
     nix.settings = {
       experimental-features = [

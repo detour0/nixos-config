@@ -73,9 +73,6 @@ let
   guest =
     { config, ... }:
     {
-      imports = [
-        "${inputs.nixpkgs-unstable}/nixos/modules/services/continuous-integration/forgejo-runner.nix"
-      ];
       system.stateVersion = "26.05";
       networking.hostName = vmName;
 
@@ -148,7 +145,7 @@ let
       fileSystems."/nix/var".neededForBoot = true;
       fileSystems."/var".neededForBoot = true;
       # Below the host's 128M tmpfs (journalDir) and journald's default 15% kept free; the oldest files go first
-      services.journald.extraConfig = "SystemMaxUse=96M";
+      services.journald.settings.Journal.SystemMaxUse = "96M";
 
       networking = {
         useNetworkd = true;

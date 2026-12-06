@@ -96,7 +96,7 @@ in
           obsidian
         ]
         ++ optionals cfg.office [
-          libreoffice-fresh
+          libreoffice
           hunspell
           hunspellDicts.de_DE
           hunspellDicts.en_US

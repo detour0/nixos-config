@@ -38,7 +38,7 @@ in
     }
   ];
 
-  services.journald.storage = "persistent";
+  services.journald.settings.Journal.Storage = "persistent";
 
   features.netbird.enable = true;
 

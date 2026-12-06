@@ -1,6 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     # The central git hooks (templates/git-hooks). Bump: nix flake update githooks
     githooks = {
       url = "git+ssh://forgejo/homelab/templates.git?dir=git-hooks";
@@ -10,7 +10,7 @@
     # Forgejo only (modules/server/forgejo.nix). Fixed rev: bumped by hand, never by `nix flake update`.
     nixpkgs-forgejo.url = "github:nixos/nixpkgs/3457b69ac4aba6d9ea9a743370af160fb502db29";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-secrets = {

@@ -1,6 +1,6 @@
 # Working in this repo
 
-Flake-based NixOS config with home-manager as a NixOS module (nixpkgs 26.05, plus an unstable input).
+Flake-based NixOS config with home-manager as a NixOS module (nixpkgs 26.11, plus an unstable input).
 
 | Host      | Role                                         | User   | Applied by               |
 | --------- | -------------------------------------------- | ------ | ------------------------ |
@@ -66,7 +66,7 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   `forgeadmin` (site admin) and `dt` (with dt's SSH key) unless they exist. It never syncs users; the database is the truth. A changed key in nix-secrets replaces the
   key the step added before (titled with the user's name); keys added by hand stay. Test: `just test`.
   `forgejo-runner.nix` (`server.forgejoRunners.<name>`): Actions runners on the host's Docker daemon, wrapping the
-  upstream `services.forgejo-runner` module (imported from nixpkgs-unstable until 26.11). Offline registration without
+  upstream `services.forgejo-runner` module. Offline registration without
   sops: the secret is the instance's fixed `id` (16 hex, sets the UUID) plus 24 random hex that the unit
   `forgejo-runner-<name>-secret` writes once to `/var/lib/forgejo-runner-secrets/<name>`; `forgejo-runner-<name>-register`
   registers it under `scope` and retries until the owner (schiggi: org `homelab`) exists. Job containers never get

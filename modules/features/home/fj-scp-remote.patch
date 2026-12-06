@@ -1,8 +1,6 @@
-diff --git a/src/main.rs b/src/main.rs
-index d602891..a003306 100644
 --- a/src/main.rs
 +++ b/src/main.rs
-@@ -281,15 +281,19 @@ fn get_ssh_config() -> &'static Option<ssh2_config::SshConfig> {
+@@ -313,15 +313,19 @@
  }
  
  fn ssh_url_parse(s: &str) -> Result<url::Url, url::ParseError> {
@@ -28,14 +26,13 @@ index d602891..a003306 100644
 +            url::Url::parse(&new_s)?
 +        }
 +    };
-     if let Some(host_str) = url.host_str() {
-         if let Some(ssh_config) = get_ssh_config() {
-             let host_params = ssh_config.query(host_str);
-@@ -1104,6 +1108,14 @@ mod tests {
-         assert_eq!(url.path(), "/forgejo-contrib/forgejo-cli.git");
-     }
+     if let Some(host_str) = url.host_str()
+         && let Some(ssh_config) = get_ssh_config()
+         && let Some(host_name) = ssh_config.query(host_str).host_name
+@@ -1127,6 +1131,14 @@
+     use super::*;
  
-+    #[test]
+     #[test]
 +    fn test_ssh_url_parse_scp_like_no_user() {
 +        let url = ssh_url_parse("forgejo-cli-test:forgejo-contrib/forgejo-cli.git").unwrap();
 +        assert_eq!(url.scheme(), "ssh");
@@ -43,6 +40,7 @@ index d602891..a003306 100644
 +        assert_eq!(url.path(), "/forgejo-contrib/forgejo-cli.git");
 +    }
 +
-     #[test]
-     fn test_ssh_url_parse() {
-         let url = ssh_url_parse("ssh://git@codeberg.org/forgejo-contrib/forgejo-cli.git").unwrap();
++    #[test]
+     fn test_ssh_url_parse_scp_like() {
+         let url = ssh_url_parse("git@codeberg.org:forgejo-contrib/forgejo-cli.git").unwrap();
+         assert_eq!(url.scheme(), "ssh");
