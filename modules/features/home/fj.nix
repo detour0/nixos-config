@@ -7,14 +7,12 @@
 let
   host = "git.${inputs.nix-secrets.domain}";
   token = osConfig.sops.secrets.FORGEJO_API_AGENT_TOKEN.path;
-  # fj parses scp-style remotes without a user (forgejo:owner/repo) as URLs with the scheme forgejo: and
-  # no host, so it finds no repo ("repo url cannot be a base"). The patch makes it fall back to scp style.
-  fj = pkgs.forgejo-cli.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [ ./fj-scp-remote.patch ];
-  });
+  # Remotes carry a user (forgejo@forgejo:owner/repo): fj reads the bare scp form forgejo:owner/repo as a URL
+  # with the scheme forgejo: and no host ("repo url cannot be a base").
+  fj = pkgs.forgejo-cli;
   # fj reads its token only from $XDG_DATA_HOME/forgejo-cli/keys.json. AI agents (AI_AGENT set) get a
   # throwaway one with their own token (Forgejo user claude); your own shells keep your own fj login.
-  # The alias maps the ssh alias forgejo (remotes forgejo:owner/repo) to the instance; -H makes fj pick
+  # The alias maps the ssh alias forgejo (remotes forgejo@forgejo:owner/repo) to the instance; -H makes fj pick
   # the Forgejo remote when a repo has several (origin + github) and the branch has no upstream yet.
   wrapper = pkgs.writeShellApplication {
     name = "fj";
