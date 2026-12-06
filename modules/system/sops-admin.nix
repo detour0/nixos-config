@@ -40,16 +40,28 @@ in
     '';
     # Forgejo shares schiggi's sshd: pinned so root never stops at an unknown host key.
     knownHosts.schiggi = {
-      hostNames = [ schiggi.netbirdIp ];
+      hostNames = [
+        "schiggi"
+        "schiggi.dt"
+        schiggi.netbirdIp
+      ];
       publicKey = schiggi.hostKeyPub;
     };
     # Made before the install (its sops age key), so known from the start: no first-connect prompt
     knownHosts.mrmime = {
-      hostNames = [ mrmime.netbirdIp ];
+      hostNames = [
+        "mrmime"
+        "mrmime.dt"
+        mrmime.netbirdIp
+      ];
       publicKey = mrmime.hostKeyPub;
     };
     knownHosts.machoke = {
-      hostNames = [ machoke.netbirdIp ];
+      hostNames = [
+        "machoke"
+        "machoke.dt"
+        machoke.netbirdIp
+      ];
       publicKey = machoke.hostKeyPub;
     };
   };
