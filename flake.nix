@@ -140,6 +140,15 @@
         };
       };
 
+      # No ssh prompts while deploy-rs runs hosts in parallel (they would share the terminal and hang):
+      # host keys come pinned (modules/system/sops-admin.nix), the key passphrase is asked once by `just d`
+      # before deploy starts. An unknown host key or an empty agent fails at once instead of waiting.
+      deploy.sshOpts = [
+        "-o"
+        "BatchMode=yes"
+        "-o"
+        "StrictHostKeyChecking=yes"
+      ];
       deploy.nodes = {
         schiggi = {
           hostname = "schiggi"; # ssh alias (modules/profiles/core.nix): deploy key, cached in the agent

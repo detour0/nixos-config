@@ -1,6 +1,8 @@
 # Apply or build hosts. `just d all`, `just d shaundi schiggi`, `just b all`.
 # shaundi is applied locally with nixos-rebuild; the servers go through deploy-rs (`deploy.nodes` in flake.nix).
-# SSH keys have passphrases: ssh-agent asks once, then caches them.
+# SSH keys have passphrases: `just d` connects to each server once, one at a time, before deploy-rs starts, so the
+# passphrase prompt shows up there and ssh-agent caches the key. deploy-rs itself runs without any ssh prompt
+# (deploy.sshOpts in flake.nix). A new server's host key is pinned in shaundi's config: switch shaundi first.
 
 self := "shaundi"
 servers := "schiggi digda mrmime machoke"
@@ -27,7 +29,14 @@ d +hosts:
       while sleep 60; do sudo -n -v || exit; done &
       trap 'kill $! 2>/dev/null' EXIT
     fi
-    if [ ${#targets[@]} -gt 0 ]; then deploy --skip-checks --targets "${targets[@]}"; fi
+    if [ ${#targets[@]} -gt 0 ]; then
+      for t in "${targets[@]}"; do
+        h=${t#.#}
+        ssh -o StrictHostKeyChecking=yes -o ConnectTimeout=10 "$h" true || {
+          echo "cannot log in to $h. Host key not pinned yet (new server)? Run \`just d {{self}}\` first." >&2; exit 1; }
+      done
+      deploy --skip-checks --targets "${targets[@]}"
+    fi
     if [ $apply_self = 1 ]; then sudo nixos-rebuild switch --flake .#{{self}}; fi
 
 # Build hosts (names or `all`) without applying; needs no root
