@@ -21,6 +21,7 @@ let
     random-track-start /
     quick-find \
     quick-find F Ctrl
+    info-playing P Ctrl
     EOF
     while read -r line; do
       grep -qxF "$line" "$template" || { echo "tauon template lacks: $line" >&2; exit 1; }
@@ -34,6 +35,9 @@ let
     global-search F Ctrl
     cycle-playlist-right J Ctrl
     cycle-playlist-left K Ctrl
+    advance N Ctrl
+    previous P Ctrl
+    add-to-queue N Ctrl Shift
     EOF
   '';
 in
