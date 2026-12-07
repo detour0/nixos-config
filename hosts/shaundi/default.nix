@@ -70,6 +70,7 @@ in
       fj.enable = true;
       logcli.enable = true;
       grafanaMcp.enable = true;
+      openbao.enable = true;
       containers = {
         enable = true;
         runtime = "docker";

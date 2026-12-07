@@ -27,6 +27,7 @@ in
   imports = [
     ../features/container.nix
     ../features/vm.nix
+    ../features/openbao-client.nix
   ];
 
   options.profile.dev = mkProfileOptions config "dev profile" {
@@ -45,6 +46,7 @@ in
     fj.enable = mkEnableOption "fj (forgejo-cli); AI agents use it with their own Forgejo token";
     logcli.enable = mkEnableOption "logcli for the central logs on schiggi (Grafana token GRAFANA_AGENT_TOKEN)";
     grafanaMcp.enable = mkEnableOption "mcp-grafana for AI agents (Grafana token GRAFANA_AGENT_TOKEN)";
+    openbao.enable = mkEnableOption "bao CLI for the OpenBao on mrmime (BAO_ADDR, BAO_CACERT)";
     containers = {
       enable = mkEnableOption "Install container runtime";
       runtime = mkOption {
@@ -67,6 +69,7 @@ in
         rootless = cfg.containers.dockerRootless;
       };
       features.vm.enable = cfg.vm.enable;
+      features.openbaoClient.enable = cfg.openbao.enable;
       environment.variables.EDITOR = cfg.editor;
 
       users.users = genAttrs cfg.users (_: {

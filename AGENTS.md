@@ -69,6 +69,12 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   `jellyfin.nix` (`server.jellyfin`) is imported by schiggi directly: `pkgsUnstable.jellyfin`, unpinned on purpose, so back up
   `/var/lib/jellyfin` before updating nixpkgs-unstable (12.x updates can migrate the database). Port 8096 is open on `wt0` only;
   media lives in `/srv/media` (owned by dt), libraries and users are set up in the web UI.
+  `openbao.nix` (`server.openbao`, mrmime): OpenBao, single node, raft in `/var/lib/openbao`. Static seal key and TLS key
+  from sops (`mrmime.yaml`: `openbao_seal_key`, 64 hex characters without a trailing newline or OpenBao refuses to
+  start; `bao_tls_key`) through `LoadCredential`. TLS on the NetBird IP:8200 (open on wt0 only) and 127.0.0.1:8200,
+  self-signed cert from nix-secrets `openbao.tlsCert`. The nixpkgs unit doesn't restart on switch (a restart would
+  seal it); restart it by hand after a config change. `features/openbao-client.nix` (`features.openbaoClient`): the bao CLI
+  with `BAO_ADDR`/`BAO_CACERT`, on mrmime through the server, on shaundi through `profile.dev.openbao`.
   `forgejo.nix` is imported by schiggi directly. Its package comes from the `nixpkgs-forgejo` input, pinned to a fixed
   rev in `flake.nix` so `nix flake update` never moves it. Upgrading is manual and only when asked: dump first
   (`sudo -u forgejo forgejo dump`), then bump that rev and run `nix flake lock`.

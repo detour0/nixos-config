@@ -11,6 +11,7 @@ in
     ../../modules/system/sops-mrmime.nix
     ../../modules/profiles
     ../../modules/server/node-exporter.nix
+    ../../modules/server/openbao.nix
     ../../users/dt.nix
   ];
 
@@ -32,13 +33,19 @@ in
 
   features.netbird.enable = true;
 
-  # Services that listen on the NetBird IP bind it before nb-wt0 is up (node exporter)
+  # Services that listen on the NetBird IP bind it before nb-wt0 is up (node exporter, OpenBao)
   boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
 
   # Metrics for the Prometheus on schiggi
   server.nodeExporter = {
     enable = true;
     listenAddress = inputs.nix-secrets.networking.mrmime.netbirdIp;
+  };
+
+  server.openbao = {
+    enable = true;
+    listenAddress = inputs.nix-secrets.networking.mrmime.netbirdIp;
+    sealKeyId = "sops-20261205";
   };
 
   profile.core = {
