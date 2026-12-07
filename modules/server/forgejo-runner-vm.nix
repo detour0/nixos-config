@@ -1,7 +1,7 @@
 # Forgejo runners with vm = true (forgejo-runner.nix): each in a microVM (microvm.nix, cloud-hypervisor).
 # Jobs, including PR code from any branch, run as root-equivalent inside the VM, never on the host.
-# The VM reaches only Forgejo (and Traefik in front of it) on the host and the internet; nothing else
-# on the host, the LAN or NetBird.
+# The VM reaches only Forgejo (Traefik in front of it, and with Forgejo on this host Forgejo itself) and the
+# internet; nothing else on the host, the LAN or NetBird.
 {
   config,
   lib,
@@ -28,7 +28,9 @@ let
     ;
   cfg = config.server.forgejoRunners;
   vmCfg = config.server.forgejoRunnerVm;
-  fj = config.server.forgejo;
+  fj = config.server.forgejo or { };
+  # Forgejo on this host ("local"), or on another one reached over forgejoInterface ("run")
+  fjLocal = fj.enable or false;
   pinned = inputs.nixpkgs-forgejo.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   inherit (config.microvm) stateDir;
 
@@ -41,11 +43,15 @@ let
   hostAddr = "10.250.0.1";
   vmAddr = "10.250.0.2";
   mac = "02:00:00:fa:00:02";
-  # One VM on one host, so plain values. Sizes in MiB; the VM's root is a tmpfs of up to half the RAM.
-  vcpu = 2;
-  memory = 3072;
-  storeSize = 20480; # writable Nix store overlay (sparse image on the host)
-  varSize = 10240; # /var: Docker images, job work directories, build directories
+  inherit (vmCfg)
+    vcpu
+    memory
+    storeSize
+    varSize
+    forgejoAddress
+    ;
+  # Ports the VM may open to forgejoAddress: Traefik, and Forgejo itself when it runs on this host
+  forgejoPorts = [ 443 ] ++ lib.optional fjLocal fj.port;
   # Public resolvers: the VM cannot reach the host's or the LAN's
   inherit (config.networking) nameservers;
   # Destinations the VM may not reach, besides every address of the host itself
@@ -151,8 +157,8 @@ let
         useNetworkd = true;
         useDHCP = false;
         enableIPv6 = false;
-        # actions/checkout clones from Forgejo's ROOT_URL, which is Traefik on the host's NetBird IP
-        hosts.${fj.listenAddress} = [ "git.${inputs.nix-secrets.domain}" ];
+        # actions/checkout clones from Forgejo's ROOT_URL, which is Traefik on Forgejo's host's NetBird IP
+        hosts.${forgejoAddress} = [ "git.${inputs.nix-secrets.domain}" ];
       };
       systemd.network.networks."10-uplink" = {
         matchConfig.MACAddress = mac;
@@ -241,6 +247,37 @@ in
       example = "enp1s0";
       description = "The host's interface to the internet; the VM's traffic is NATed out through it.";
     };
+    forgejoAddress = mkOption {
+      type = types.str;
+      default = fj.listenAddress;
+      defaultText = "server.forgejo.listenAddress (Forgejo on this host)";
+      description = "Address of Forgejo's host (Traefik on 443): the only address of a host or private network the VM may reach.";
+    };
+    forgejoInterface = mkOption {
+      type = types.str;
+      default = config.services.netbird.clients.wt0.interface;
+      defaultText = "the NetBird interface";
+      description = "Interface towards forgejoAddress when Forgejo runs on another host; the VM's traffic is NATed out through it.";
+    };
+    # Sizes in MiB; the VM's root is a tmpfs of up to half the RAM
+    vcpu = mkOption {
+      type = types.ints.positive;
+      default = 2;
+    };
+    memory = mkOption {
+      type = types.ints.positive;
+      default = 3072;
+    };
+    storeSize = mkOption {
+      type = types.ints.positive;
+      default = 20480;
+      description = "Writable Nix store overlay (sparse image on the host).";
+    };
+    varSize = mkOption {
+      type = types.ints.positive;
+      default = 10240;
+      description = "/var: Docker images, job work directories, build directories.";
+    };
   };
 
   config = mkMerge [
@@ -268,7 +305,7 @@ in
           requires = [ "forgejo-runner-${name}-secret.service" ];
           after = [ "forgejo-runner-${name}-secret.service" ];
         };
-        "microvm@${vmName}" = {
+        "microvm@${vmName}" = mkIf (inst.mode == "local") {
           wants = [ "forgejo-runner-${name}-register.service" ];
           after = [ "forgejo-runner-${name}-register.service" ];
         };
@@ -285,19 +322,26 @@ in
           enable = true;
           internalInterfaces = [ tap ];
           externalInterface = vmCfg.uplink;
+          # Forgejo on another host: towards it with this host's address on that interface, which the other
+          # side knows (for NetBird: an allowed IP of this peer), not with the VM's
+          extraCommands = lib.optionalString (!fjLocal) ''
+            iptables -w -t nat -A nixos-nat-post -s ${vmAddr} -o ${vmCfg.forgejoInterface} -j MASQUERADE
+          '';
         };
         # Forgejo itself. Traefik's 443 is a Docker port (DNAT, then forwarded), let through by the raw chain.
-        firewall.interfaces.${tap}.allowedTCPPorts = [ fj.port ];
+        firewall.interfaces.${tap}.allowedTCPPorts = lib.optional fjLocal fj.port;
         # The raw table sees every packet from the VM before Docker's DNAT and before INPUT or
         # FORWARD, so no rule of the NixOS firewall or of Docker can let more through than this:
-        # Forgejo and Traefik on the NetBird IP, then nothing local or private, then the internet.
+        # Forgejo (forgejoAddress), then nothing local or private, then the internet.
         firewall.extraCommands = ''
           iptables -w -t raw -N forgejo-runner-vm 2>/dev/null || true
           iptables -w -t raw -F forgejo-runner-vm
           iptables -w -t raw -D PREROUTING -i ${tap} -j forgejo-runner-vm 2>/dev/null || true
           iptables -w -t raw -I PREROUTING -i ${tap} -j forgejo-runner-vm
           iptables -w -t raw -A forgejo-runner-vm ! -s ${vmAddr} -j DROP
-          iptables -w -t raw -A forgejo-runner-vm -d ${fj.listenAddress} -p tcp -m multiport --dports 443,${toString fj.port} -j RETURN
+          iptables -w -t raw -A forgejo-runner-vm -d ${forgejoAddress} -p tcp -m multiport --dports ${
+            lib.concatMapStringsSep "," toString forgejoPorts
+          } -j RETURN
           iptables -w -t raw -A forgejo-runner-vm -m addrtype --dst-type LOCAL -j DROP
           ${concatMapStrings (net: ''
             iptables -w -t raw -A forgejo-runner-vm -d ${net} -j DROP
@@ -325,6 +369,15 @@ in
           "noexec"
         ];
       };
+
+      # The VM's journald only creates its machine-id directory in there once it has booted. Alloy's journal
+      # reader does not see a directory that appears after Alloy started, which after every reboot (empty RAM
+      # disk) is a race with the VM's start. So the host creates it first: tmpfiles runs before Alloy.
+      systemd.tmpfiles.rules = [
+        "d ${journalDir}/${
+          lib.replaceStrings [ "-" ] [ "" ] config.microvm.vms.${vmName}.config.config.microvm.machineId
+        } 2755 root systemd-journal -"
+      ];
 
       environment.systemPackages = [ wipe ];
     })

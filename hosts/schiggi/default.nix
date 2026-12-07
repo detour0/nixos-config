@@ -49,13 +49,15 @@ in
     listenAddress = inputs.nix-secrets.networking.schiggi.netbirdIp;
     sshDomain = inputs.nix-secrets.networking.schiggi.netbirdIp;
   };
-  # The only runner, in a microVM: jobs never run on schiggi itself
-  server.forgejoRunners.ci = {
-    id = "039361bc1d782ac5";
+  # The only runner runs on machoke (its VM, hosts/machoke), so jobs never run on schiggi; registered here,
+  # where Forgejo is
+  server.forgejoRunners.nix = {
+    id = "15e7d0404feb793e";
     scope = "homelab";
-    vm = true;
+    mode = "register";
+    secret = config.sops.secrets.forgejo_runner_nix.path;
   };
-  server.forgejoRunnerVm.uplink = "enp1s0";
+  sops.secrets.forgejo_runner_nix = { };
 
   server.jellyfin = {
     enable = true;

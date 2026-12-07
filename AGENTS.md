@@ -80,16 +80,23 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   sops: the secret is the instance's fixed `id` (16 hex, sets the UUID) plus 24 random hex that the unit
   `forgejo-runner-<name>-secret` writes once to `/var/lib/forgejo-runner-secrets/<name>`; `forgejo-runner-<name>-register`
   registers it under `scope` and retries until the owner (schiggi: org `homelab`) exists. Job containers never get
-  the Docker socket (`docker_host = "-"`).
+  the Docker socket (`docker_host = "-"`). That is `mode = "local"`; a runner on another host than Forgejo is split:
+  `mode = "register"` on Forgejo's host (register unit only, at boot) and `mode = "run"` on the runner's host (no Forgejo
+  there; reaches it at `url`, by default `https://git.<domain>/`, Traefik), same instance name and `id` on both, and
+  the shared secret from sops (`secret`, value: the id plus `openssl rand -hex 12`). Instance `nix`: registered on schiggi,
+  runs on machoke (sops `forgejo_runner_nix` in `server.yaml` and `machoke.yaml`).
   With `vm = true` an instance runs in a microVM instead (`forgejo-runner-vm.nix`, `microvm` input, cloud-hypervisor;
-  schiggi: instance `ci`, VM `runner-ci`, units `microvm@runner-ci`): labels `nix:host` and `docker:…`, the host's
-  `/nix/store` read-only over virtiofs plus a writable overlay on a volume. Its network (tap `vm-ci`, NAT out of
-  `server.forgejoRunnerVm.uplink`) is filtered in the raw table: Forgejo and Traefik on the NetBird IP, the internet,
-  nothing else (no host, LAN, NetBird or IPv6). The overlay and Nix database start fresh when the VM's system changes;
+  machoke: instance `nix`, VM `runner-nix`, units `microvm@runner-nix`): labels `nix:host` and `docker:…`, the host's
+  `/nix/store` read-only over virtiofs plus a writable overlay on a volume. Sizes: `server.forgejoRunnerVm.{vcpu,memory,storeSize,varSize}`.
+  Its network (tap `vm-<name>`, NAT out of `server.forgejoRunnerVm.uplink`) is filtered in the raw table:
+  `forgejoAddress` (Forgejo's host's NetBird IP) on 443 only (plus Forgejo's own port when Forgejo runs on the same host),
+  the internet, nothing else (no host, LAN, NetBird or IPv6). Forgejo on another host: the VM's traffic to it is
+  NATed out of `forgejoInterface` (NetBird), so the NetBird policy machoke → schiggi TCP 443 covers it. The overlay and Nix database start fresh when the VM's system changes;
   `sudo forgejo-runner-vm-wipe` wipes every volume, `/var` (Docker, runner state) included. The runner's cache proxy
   listens on fixed port 42000, open in the guest firewall on the job bridges (`br-+`) so `docker` jobs reach it. Cleanup in the
   guest: weekly `docker system prune --all`, Nix GC through `min-free`/`max-free`. Any branch's workflow can
-  run code as root in the VM: put nothing in it beyond the runner's own token. Test of the network filter: `just test forgejo-runner-vm`.
+  run code as root in the VM: put nothing in it beyond the runner's own token. Tests of the network filter: `just test forgejo-runner-vm`
+  (Forgejo on the same host), `just test forgejo-runner-remote` (split across two hosts).
 - `modules/features/home/voxtype.nix` (`profile.desktop.dictation`): voxtype dictation from the `voxtype` flake input
   (pinned to a release tag, bumped by hand) with its home-manager module and user service; the Parakeet model is
   fetched into the store. The hold-to-talk `bindsym` pair is in `dotfiles/sway/config`.

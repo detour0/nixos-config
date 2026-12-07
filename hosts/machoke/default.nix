@@ -13,6 +13,7 @@ in
     ../../modules/server/node-exporter.nix
     ../../modules/server/observability
     ../../modules/server/alloy.nix
+    ../../modules/server/forgejo-runner.nix
     ../../users/dt.nix
   ];
 
@@ -71,6 +72,26 @@ in
   };
   # This host's own logs, to the local log gateway
   server.alloy.enable = true;
+
+  # CI: the runner in a microVM. Registered on schiggi (hosts/schiggi), reaches Forgejo there through Traefik
+  # over NetBird (a NetBird access policy allows machoke on schiggi's 443).
+  server.forgejoRunners.nix = {
+    id = "15e7d0404feb793e";
+    mode = "run";
+    vm = true;
+    capacity = 2;
+    secret = config.sops.secrets.forgejo_runner_nix.path;
+  };
+  sops.secrets.forgejo_runner_nix.restartUnits = [ "forgejo-runner-nix-secret.service" ];
+  server.forgejoRunnerVm = {
+    uplink = "enp0s31f6";
+    forgejoAddress = inputs.nix-secrets.networking.schiggi.netbirdIp;
+    # 4 threads on this host: two stay with it (Loki, Prometheus)
+    vcpu = 2;
+    memory = 8192;
+    storeSize = 40960;
+    varSize = 40960;
+  };
 
   # Only the keys declared here log in (root: deploy, dt: dt); ~/.ssh/authorized_keys is ignored
   services.openssh.authorizedKeysInHomedir = false;
