@@ -14,6 +14,7 @@ in
     ../../modules/server/observability
     ../../modules/server/alloy.nix
     ../../modules/server/forgejo-runner.nix
+    ../../modules/server/postgres.nix
     ../../users/dt.nix
   ];
 
@@ -92,6 +93,24 @@ in
     storeSize = 40960;
     varSize = 40960;
   };
+
+  # PostgreSQL for schiggi's apps, reached as pg.fflaig.internal (NetBird custom zone, record -> this host's NetBird
+  # IP). Over NetBird only; a NetBird access policy allows schiggi on 5432.
+  server.postgres = {
+    user = dt.name;
+    databases = [
+      "authentik"
+      "paperless"
+      "n8n"
+      "nextcloud"
+      "forgejo"
+    ];
+    listenAddress = inputs.nix-secrets.networking.machoke.netbirdIp;
+    clients = [ "${inputs.nix-secrets.networking.schiggi.netbirdIp}/32" ];
+    # Forgejo (schiggi) logs in with a password; the stack's roles keep the ones restored from schiggi's dump
+    passwords.forgejo = config.sops.secrets.forgejo_db_password.path;
+  };
+  sops.secrets.forgejo_db_password = { };
 
   # Only the keys declared here log in (root: deploy, dt: dt); ~/.ssh/authorized_keys is ignored
   services.openssh.authorizedKeysInHomedir = false;

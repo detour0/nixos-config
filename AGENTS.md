@@ -67,7 +67,13 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   covers), so its unit is sandboxed. Test: `just test cadvisor`. Loki has the pattern ingester and volume queries on for
   Grafana's Logs Drilldown.
   Services on the NetBird IP assert `net.ipv4.ip_nonlocal_bind = 1`; the host sets it.
-  Agents query through Grafana with `logcli` (`profile.dev.logcli`) and `mcp-grafana` (`profile.dev.grafanaMcp`, started from the home repo's `.mcp.json`), both with the token `GRAFANA_AGENT_TOKEN`. Datasource uids are fixed: `loki`, `prometheus`. `postgres.nix` has no switch; the host imports it and sets `server.postgres.user` (the login user with CREATEDB).
+  Agents query through Grafana with `logcli` (`profile.dev.logcli`) and `mcp-grafana` (`profile.dev.grafanaMcp`, started from the home repo's `.mcp.json`), both with the token `GRAFANA_AGENT_TOKEN`. Datasource uids are fixed: `loki`, `prometheus`. `postgres.nix` has no switch; the host imports it and sets `server.postgres.user` (the login user with CREATEDB),
+  `databases` (each owned by a role of its name) and `clients` (CIDRs; one `host <db> <db> <client> scram-sha-256` line per pair). With
+  `listenAddress` (machoke: NetBird IP, clients reach it as `pg.fflaig.internal`, a NetBird custom zone record) port 5432 opens on `nb-wt0` only.
+  `passwords.<role>` (sops file) is set by the bootstrap step `postgres` (psql reads the file, the session logs no statements).
+  New clusters use the builtin locale (`initdbArgs`). Test: `just test postgres`.
+  Rootful Docker with resolved (`features/container.nix`): containers use the host's resolved through a stub listener on docker0
+  (Docker's default 172.17.0.1, `bip` pinned), so they resolve NetBird names too.
   `jellyfin.nix` (`server.jellyfin`) is imported by schiggi directly: `pkgsUnstable.jellyfin`, unpinned on purpose, so back up
   `/var/lib/jellyfin` before updating nixpkgs-unstable (12.x updates can migrate the database). Port 8096 is open on `wt0` only;
   media lives in `/srv/media` (owned by dt), libraries and users are set up in the web UI.

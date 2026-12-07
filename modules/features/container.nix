@@ -24,8 +24,14 @@ let
     "podman"
     "both"
   ];
-  # Docker reads DNS from /etc/resolv.conf, which containers cannot use on NixOS
+  # Docker reads DNS from /etc/resolv.conf, which containers cannot use on NixOS (resolved's stub on 127.0.0.53)
   dns = config.networking.nameservers;
+  # Rootful Docker with resolved: containers ask the host's resolved through an extra stub listener on the default
+  # bridge, so they resolve what the host resolves (NetBird zones like fflaig.internal included), not only public names.
+  hostDns = docker && !cfg.rootless && config.services.resolved.enable;
+  # Docker's default bridge network, pinned below (bip); the stub listens on its gateway address
+  bridge = "172.17.0.1/16";
+  bridgeIp = lib.head (lib.splitString "/" bridge);
 in
 {
   options.features.container = {
@@ -65,7 +71,8 @@ in
       };
 
       daemon.settings = mkIf (!cfg.rootless) {
-        inherit dns;
+        dns = if hostDns then [ bridgeIp ] else dns;
+        bip = mkIf hostDns bridge;
         log-driver = "json-file";
         log-opts = {
           max-size = "300m";
@@ -73,6 +80,16 @@ in
         };
       };
     };
+
+    # The stub binds before docker0 exists (resolved uses IP_FREEBIND for extra listeners). Containers on compose
+    # networks (br-*) ask from their own address too: Docker's embedded DNS (127.0.0.11) forwards from the container.
+    services.resolved.settings.Resolve.DNSStubListenerExtra = mkIf hostDns bridgeIp;
+    networking.firewall.interfaces = mkIf hostDns (
+      lib.genAttrs [ "docker0" "br-+" ] (_: {
+        allowedUDPPorts = [ 53 ];
+        allowedTCPPorts = [ 53 ];
+      })
+    );
 
     virtualisation.podman = mkIf podman {
       enable = true;

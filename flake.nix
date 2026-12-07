@@ -206,6 +206,9 @@
       legacyPackages.x86_64-linux.tests.cadvisor = import ./tests/cadvisor.nix {
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
       };
+      legacyPackages.x86_64-linux.tests.postgres = import ./tests/postgres.nix {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
       legacyPackages.x86_64-linux.tests.forgejo-runner-vm = import ./tests/forgejo-runner-vm.nix {
         inherit inputs;
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
