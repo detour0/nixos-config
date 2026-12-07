@@ -2,6 +2,8 @@
 
 Flake-based NixOS config with home-manager as a NixOS module (nixpkgs 26.11, plus an unstable input).
 
+Before working here, read `GLOSSARY.md` (or `GLOSSARY-MAP.md`) if it exists.
+
 | Host      | Role                                         | User   | Applied by               |
 | --------- | -------------------------------------------- | ------ | ------------------------ |
 | `shaundi` | sway desktop; the machine this repo lives on | dt     | local `nixos-rebuild`    |
