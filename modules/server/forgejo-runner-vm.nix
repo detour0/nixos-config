@@ -84,6 +84,9 @@ let
 
       microvm = {
         hypervisor = "cloud-hypervisor";
+        # vsock lets the guest's systemd report readiness: microvm@ becomes Type=notify and counts as started
+        # only once the VM has booted. One VM per host, so a fixed CID (0-2 are reserved).
+        vsock.cid = 3;
         inherit vcpu;
         mem = memory;
         interfaces = [

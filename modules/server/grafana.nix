@@ -17,10 +17,11 @@ let
   cfg = config.server.grafana;
   obs = config.server.observability;
   remote = cfg.observabilityUrl != null;
-  # Remote stack: its proxy (server.observability.proxy) wants the read token
+  # Remote stack: its proxy (server.observability.proxy) wants the read token. The whole header value
+  # comes from a file (sops template below): only a bare $__file{} keeps nixpkgs from warning about a leak.
   auth = lib.optionalAttrs remote {
     jsonData.httpHeaderName1 = "Authorization";
-    secureJsonData.httpHeaderValue1 = "Bearer $__file{${config.sops.secrets.loki_read_token.path}}";
+    secureJsonData.httpHeaderValue1 = "$__file{${config.sops.templates.grafana-loki-auth.path}}";
   };
   url = local: if remote then cfg.observabilityUrl else "http://127.0.0.1:${toString local.port}";
 in
@@ -59,11 +60,13 @@ in
         group = "grafana";
         mode = "0440";
       };
-      loki_read_token = mkIf remote {
-        owner = "grafana";
-        group = "grafana";
-        mode = "0440";
-      };
+      loki_read_token = mkIf remote { };
+    };
+    sops.templates.grafana-loki-auth = mkIf remote {
+      content = "Bearer ${config.sops.placeholder.loki_read_token}";
+      owner = "grafana";
+      group = "grafana";
+      mode = "0440";
     };
 
     # listenAddress can be the NetBird IP, which exists only once wt0 is up: the host needs
