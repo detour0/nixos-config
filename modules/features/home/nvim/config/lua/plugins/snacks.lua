@@ -61,6 +61,30 @@ return {
 		},
 	},
 	init = function()
+		-- No netrw: `nvim <dir>` opens the file picker, as picking a project does
+		v.g.loaded_netrwPlugin = 1
+
+		-- `nvim <dir>` works in that directory, `nvim <file>` in the file's directory
+		local arg = v.fn.argv(0)
+		if arg ~= "" then
+			local path = v.fn.fnamemodify(arg, ":p")
+			if v.fn.isdirectory(path) == 1 then
+				v.api.nvim_set_current_dir(path)
+				v.api.nvim_create_autocmd("VimEnter", {
+					once = true,
+					callback = function()
+						-- Swap the empty directory buffer for a scratch one, then pick a file
+						local dir_buf = v.api.nvim_get_current_buf()
+						v.cmd.enew()
+						v.api.nvim_buf_delete(dir_buf, { force = true })
+						Snacks.picker.files()
+					end,
+				})
+			elseif v.fn.filereadable(path) == 1 then
+				v.api.nvim_set_current_dir(v.fn.fnamemodify(path, ":h"))
+			end
+		end
+
 		v.api.nvim_create_user_command("LiveGrepGitRoot", grep_git_root, {})
 	end,
 	keys = {
