@@ -63,7 +63,8 @@ return {
 				end,
 			},
 			yamlfmt = {
-				args = { "-formatter", "retain_line_breaks_single=true" },
+				-- "-" reads the buffer from stdin; without it yamlfmt prints nothing and conform aborts
+				args = { "-formatter", "retain_line_breaks_single=true", "-" },
 			},
 		},
 		-- Switch off with vim.g.disable_autoformat or vim.b.disable_autoformat

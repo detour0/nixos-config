@@ -69,10 +69,27 @@ return {
 			},
 		})
 
+		v.lsp.config("nixd", {
+			-- It traces every message to stderr, which Neovim logs as errors
+			cmd = { "nixd", "--log=error" },
+			-- Without settings Neovim answers its workspace/configuration request with null (an empty table
+			-- goes out as []), which it rejects
+			settings = { nixd = { formatting = { command = { "nixfmt" } } } },
+			-- Only real files: it rejects other URIs, e.g. diffview's index buffers (diffview://…), which have buftype ""
+			root_dir = function(bufnr, on_dir)
+				if not v.api.nvim_buf_get_name(bufnr):match("^%a[%w+.-]*://") then
+					on_dir(v.fs.root(bufnr, { "flake.nix", ".git" }))
+				end
+			end,
+		})
+
 		-- Notes as an Obsidian-style vault: links, backlinks, tags, daily notes (:LspToday and so on)
 		v.lsp.config("markdown_oxide", {
 			-- It watches the vault for files changed outside Neovim
 			capabilities = { workspace = { didChangeWatchedFiles = { dynamicRegistration = true } } },
+			-- It sends its progress ("VAULT Lock is good", "Diagnostics Started", …) as error and warning log
+			-- messages, thousands a day in lsp.log
+			handlers = { ["window/logMessage"] = function() end },
 		})
 
 		v.lsp.config("lua_ls", {
