@@ -66,6 +66,8 @@ in
       # 500 MiB
       download-buffer-size = 524288000;
     };
+    # Flakes only: <nixpkgs> resolves through the flake registry, no root channels
+    nix.channel.enable = false;
 
     # Every role decrypts with the host's SSH key; the role module (sops-*.nix) picks the file and the secrets
     sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
