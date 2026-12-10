@@ -53,6 +53,15 @@ in
       description = "Interface the port is opened on when listenAddress is set.";
     };
 
+    exporterAddress = mkOption {
+      type = types.str;
+      default = "127.0.0.1";
+      description = ''
+        Address of the stats exporter (port 9187): 127.0.0.1 for a Prometheus on this host, the host's NetBird IP
+        for one on another host (server.observability.prometheus.postgresTargets); then its port opens on `interface`.
+      '';
+    };
+
     passwords = mkOption {
       type = types.attrsOf types.str;
       default = { };
@@ -100,34 +109,25 @@ in
           );
         };
 
-        # Dedicated PostgreSQL stats exporter
+        # Stats exporter, scraped in the observability stack's job postgres-db
         prometheus.exporters.postgres = {
           enable = true;
           runAsLocalSuperUser = true; # Allows the exporter to read database metrics tables safely
-          listenAddress = "127.0.0.1";
+          listenAddress = cfg.exporterAddress;
           port = 9187;
         };
-
-        # Scraped by a Prometheus on this host
-        prometheus.scrapeConfigs = mkIf config.services.prometheus.enable [
-          {
-            job_name = "postgres-db";
-            static_configs = [ { targets = [ "127.0.0.1:9187" ]; } ];
-          }
-        ];
       };
     }
 
+    # Exporter on the NetBird IP, for a Prometheus on another host; a NetBird access policy limits who reaches it
+    (mkIf (cfg.exporterAddress != "127.0.0.1") {
+      networking.firewall.interfaces.${cfg.interface}.allowedTCPPorts = [
+        config.services.prometheus.exporters.postgres.port
+      ];
+    })
+
     # On the NetBird IP: same pattern as server.nodeExporter
     (mkIf (cfg.listenAddress != null) {
-      # The NetBird IP exists only once the NetBird interface is up; the host must let Postgres bind to it before that
-      assertions = [
-        {
-          assertion = toString (config.boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" or 0) == "1";
-          message = "server.postgres listens on ${cfg.listenAddress} (NetBird), which may not exist yet at boot: set boot.kernel.sysctl.\"net.ipv4.ip_nonlocal_bind\" = 1 in this host's config.";
-        }
-      ];
-
       # NetBird only; a NetBird access policy limits it to the client hosts
       networking.firewall.interfaces.${cfg.interface}.allowedTCPPorts = [ pg.settings.port ];
     })

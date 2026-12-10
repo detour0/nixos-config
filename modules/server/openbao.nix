@@ -62,7 +62,7 @@ in
           node_id = host;
         };
         listener = {
-          # Metrics without a token, for the Prometheus on schiggi
+          # Metrics without a token, for Prometheus (machoke has no scrape job for it yet)
           netbird = {
             type = "tcp";
             address = "${cfg.listenAddress}:${toString port}";
@@ -111,15 +111,6 @@ in
       nocreate = true;
       postrotate = "${config.systemd.package}/bin/systemctl kill -s HUP openbao.service || true";
     };
-
-    # The NetBird IP exists only once the NetBird interface is up; the host must let OpenBao bind to it
-    # before that (host-wide, so set by the host, like for server.nodeExporter).
-    assertions = [
-      {
-        assertion = toString (config.boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" or 0) == "1";
-        message = "server.openbao listens on ${cfg.listenAddress} (NetBird), which may not exist yet at boot: set boot.kernel.sysctl.\"net.ipv4.ip_nonlocal_bind\" = 1 in this host's config.";
-      }
-    ];
 
     # NetBird only; a NetBird access policy limits it to schiggi and shaundi
     networking.firewall.interfaces.${config.services.netbird.clients.wt0.interface}.allowedTCPPorts = [

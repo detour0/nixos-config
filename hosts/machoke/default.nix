@@ -46,9 +46,6 @@ in
 
   features.netbird.enable = true;
 
-  # Services that listen on the NetBird IP bind it before nb-wt0 is up (node exporter, observability proxy)
-  boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
-
   # Scraped by the local Prometheus
   server.nodeExporter = {
     enable = true;
@@ -70,6 +67,10 @@ in
     prometheus.cadvisorTargets = map (h: "${inputs.nix-secrets.networking.${h}.netbirdIp}:9338") [
       "schiggi"
     ];
+    # server.postgres.exporterAddress there; its NetBird access policy allows machoke on 9187
+    prometheus.postgresTargets = [ "${inputs.nix-secrets.networking.schiggi.netbirdIp}:9187" ];
+    # The CrowdSec bouncer; its NetBird access policy allows machoke on 60601
+    prometheus.crowdsecTargets = [ "${inputs.nix-secrets.networking.digda.netbirdIp}:60601" ];
   };
   # This host's own logs, to the local log gateway
   server.alloy.enable = true;

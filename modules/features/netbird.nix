@@ -21,6 +21,11 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # Services bind the NetBird IP (Forgejo, Grafana, exporters, OpenBao, Postgres, the observability proxy). At boot
+    # they can start before the interface has its address: allow binding an address that isn't up yet; the socket
+    # works as soon as the interface gets it.
+    boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
+
     services.netbird = {
       package = pkgsUnstable.netbird;
       # Daemon only; the module would add a UI and menu entry on any machine with a desktop session.

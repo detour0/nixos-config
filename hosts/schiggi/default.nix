@@ -26,6 +26,7 @@ in
 
   machine = {
     type = "headless";
+    binaryCaches = [ ]; # no devenv here, so no cache beyond cache.nixos.org (profile.dev would add devenv's)
     bootloader.type = "dedicated";
   };
 
@@ -33,9 +34,6 @@ in
     enable = true;
     setupKeyFile = config.sops.secrets.nb_server_setup_key.path;
   };
-  # Services bind to the NetBird IP (Forgejo, Grafana, Docker ports). At boot they can start before
-  # wt0 has its address. Allow binding to an address that isn't up yet; the socket works as soon as wt0 gets it.
-  boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
 
   server.postgres = {
     user = dt.name;
@@ -47,6 +45,8 @@ in
     ];
     # The Docker stacks reach postgres on the host
     clients = [ "172.16.0.0/12" ];
+    # Scraped by the Prometheus on machoke (its NetBird access policy allows machoke on 9187)
+    exporterAddress = inputs.nix-secrets.networking.schiggi.netbirdIp;
   };
   networking.firewall.trustedInterfaces = [
     "docker0"
@@ -66,7 +66,8 @@ in
     mode = "register";
     secret = config.sops.secrets.forgejo_runner_nix.path;
   };
-  sops.secrets.forgejo_runner_nix = { };
+  # A rotated secret registers again (the register unit is a oneshot that otherwise stays done)
+  sops.secrets.forgejo_runner_nix.restartUnits = [ "forgejo-runner-nix-register.service" ];
 
   server.jellyfin = {
     enable = true;
@@ -115,11 +116,7 @@ in
       enable = true;
       users = [ dt.name ];
       direnv.enable = false; # repos here are only pulled and deployed
-      containers = {
-        enable = true;
-        runtime = "docker";
-        dockerRootless = false;
-      };
+      containers.enable = true;
     };
 
     peripherals = {

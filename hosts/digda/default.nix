@@ -19,6 +19,7 @@ in
 
   machine = {
     type = "headless";
+    binaryCaches = [ ]; # no devenv here, so no cache beyond cache.nixos.org (profile.dev would add devenv's)
     bootloader.type = "vServer";
   };
 
@@ -42,10 +43,7 @@ in
 
   features.netbird.enable = true;
 
-  # Services that listen on the NetBird IP bind it before nb-wt0 is up (node exporter)
-  boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
-
-  # Metrics for the Prometheus on schiggi
+  # Metrics for the Prometheus on machoke
   server.nodeExporter = {
     enable = true;
     listenAddress = inputs.nix-secrets.networking.digda.netbirdIp;
@@ -65,11 +63,7 @@ in
     dev = {
       enable = true;
       users = [ keeper.name ];
-      containers = {
-        enable = true;
-        runtime = "docker";
-        dockerRootless = false;
-      };
+      containers.enable = true;
     };
   };
 

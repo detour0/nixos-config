@@ -66,7 +66,7 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   (job `cadvisor`). It runs as root (Docker's containerd image store needs containerd's socket, which no read-only proxy
   covers), so its unit is sandboxed. Test: `just test cadvisor`. Loki has the pattern ingester and volume queries on for
   Grafana's Logs Drilldown.
-  Services on the NetBird IP assert `net.ipv4.ip_nonlocal_bind = 1`; the host sets it.
+  Services on the NetBird IP bind it before it is up: `features.netbird` sets `net.ipv4.ip_nonlocal_bind = 1`.
   Agents query through Grafana with `logcli` (`profile.dev.logcli`) and `mcp-grafana` (`profile.dev.grafanaMcp`, started from the home repo's `.mcp.json`), both with the token `GRAFANA_AGENT_TOKEN`. Datasource uids are fixed: `loki`, `prometheus`. `postgres.nix` has no switch; the host imports it and sets `server.postgres.user` (the login user with CREATEDB),
   `databases` (each owned by a role of its name) and `clients` (CIDRs; one `host <db> <db> <client> scram-sha-256` line per pair). With
   `listenAddress` (machoke: NetBird IP, clients reach it as `pg.fflaig.internal`, a NetBird custom zone record) port 5432 opens on `nb-wt0` only.
@@ -117,8 +117,6 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
 - `pkgs/<name>/package.nix`: own package recipes, used through `pkgs.callPackage` where needed. Today `tauon` 15.0.0
   (nixpkgs master's recipe bumped; used in `modules/profiles/media.nix`), to drop once nixpkgs ships it.
 - `dotfiles/`, `assets/`: raw config files and wallpapers.
-
-`.old/`: retired hosts, modules and dotfiles, wired into nothing. Ignore it: don't read, use or edit it.
 
 ## Adding things
 

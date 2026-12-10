@@ -31,7 +31,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # The CI runner's VM on schiggi (modules/server/forgejo-runner-vm.nix)
+    # The CI runner's VM on machoke (modules/server/forgejo-runner-vm.nix)
     microvm = {
       url = "github:microvm-nix/microvm.nix";
       inputs.nixpkgs.follows = "nixpkgs";

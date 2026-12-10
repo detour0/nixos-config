@@ -121,14 +121,6 @@ in
 
     # On the NetBird IP: same pattern as server.nodeExporter
     (mkIf (cfg.listenAddress != "127.0.0.1") {
-      # The NetBird IP exists only once the NetBird interface is up; the host must let cAdvisor bind to it before that
-      assertions = [
-        {
-          assertion = toString (config.boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" or 0) == "1";
-          message = "server.cadvisor listens on ${cfg.listenAddress} (NetBird), which may not exist yet at boot: set boot.kernel.sysctl.\"net.ipv4.ip_nonlocal_bind\" = 1 in this host's config.";
-        }
-      ];
-
       # NetBird only; a NetBird access policy limits it to the Prometheus host
       networking.firewall.interfaces.${cfg.interface}.allowedTCPPorts = [
         cfg.port

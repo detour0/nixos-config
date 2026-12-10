@@ -27,7 +27,7 @@ in
           path_prefix = "/var/lib/loki";
           replication_factor = 1;
           ring.kvstore.store = "inmemory";
-          # Else guessed from eth0/en0, which schiggi doesn't have
+          # Else guessed from eth0/en0, which machoke doesn't have
           instance_addr = "127.0.0.1";
         };
 
@@ -70,6 +70,8 @@ in
           reject_old_samples = true;
           reject_old_samples_max_age = "168h";
           retention_period = "8640h"; # 360 days
+          # No delete API: on 127.0.0.1 it has no auth, so any local user could erase logs (the proxy 403s it anyway)
+          deletion_mode = "disabled";
         };
 
         compactor = {

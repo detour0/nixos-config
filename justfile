@@ -53,7 +53,7 @@ b +hosts:
     nix build --no-link "${attrs[@]}"
 
 # Run the slow VM tests (tests/), one per argument or all; `nix flake check` skips them
-test +names="forgejo-bootstrap forgejo-runner-vm forgejo-runner-remote cadvisor":
+test +names="forgejo-bootstrap forgejo-runner-vm forgejo-runner-remote cadvisor postgres":
     for t in {{names}}; do nix build --no-link -L ".#tests.$t" || exit 1; done
 
 # For you only: agents are kept out by a Claude Code deny rule, not here (`! just gh-push` in a Claude session

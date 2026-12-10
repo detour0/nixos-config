@@ -69,8 +69,8 @@ in
       mode = "0440";
     };
 
-    # listenAddress can be the NetBird IP, which exists only once wt0 is up: the host needs
-    # net.ipv4.ip_nonlocal_bind (hosts/schiggi), as for forgejo (modules/server/forgejo.nix).
+    # listenAddress can be the NetBird IP, which exists only once wt0 is up: features.netbird sets
+    # net.ipv4.ip_nonlocal_bind, as for forgejo (modules/server/forgejo.nix).
 
     services.grafana = {
       enable = true;
@@ -93,11 +93,6 @@ in
           root_url = "https://grafana.${inputs.nix-secrets.domain}";
         };
 
-        # "auth.basic".enabled = true;
-        # "auth.anonymous" = {
-        #   enabled = true;
-        #   org_role = "Admin";
-        # };
         "auth" = {
           signout_redirect_url = "https://authentik.${inputs.nix-secrets.domain}/application/o/grafana/end-session/";
           oauth_auto_login = true;
@@ -112,8 +107,6 @@ in
           auth_url = "https://authentik.${inputs.nix-secrets.domain}/application/o/authorize/";
           token_url = "https://authentik.${inputs.nix-secrets.domain}/application/o/token/";
           api_url = "https://authentik.${inputs.nix-secrets.domain}/application/o/userinfo/";
-          # # Optionally map user entitlements to Grafana roles
-          # role_attribute_path = contains(entitlements[*], 'Grafana Admins') && 'Admin' || contains(entitlements[*], 'Grafana Editors') && 'Editor' || 'Viewer'
         };
       };
 

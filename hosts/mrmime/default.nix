@@ -33,10 +33,7 @@ in
 
   features.netbird.enable = true;
 
-  # Services that listen on the NetBird IP bind it before nb-wt0 is up (node exporter, OpenBao)
-  boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
-
-  # Metrics for the Prometheus on schiggi
+  # Metrics for the Prometheus on machoke
   server.nodeExporter = {
     enable = true;
     listenAddress = inputs.nix-secrets.networking.mrmime.netbirdIp;

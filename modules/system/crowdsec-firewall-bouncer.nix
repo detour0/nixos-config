@@ -4,6 +4,9 @@
   lib,
   ...
 }:
+let
+  metricsPort = 60601;
+in
 {
   sops.secrets.crowdsecBouncerKey = {
     mode = "0600";
@@ -22,13 +25,19 @@
       ];
       # disable_ipv6 = true;   # only if Docker's ip6tables is off
 
+      # Scraped by the Prometheus on machoke (server.observability.prometheus.crowdsecTargets)
       prometheus = {
         enabled = true;
         listen_addr = inputs.nix-secrets.networking.digda.netbirdIp;
-        listen_port = 60601;
+        listen_port = metricsPort;
       };
     };
   };
+
+  # NetBird only; a NetBird access policy limits it to machoke
+  networking.firewall.interfaces.${config.services.netbird.clients.wt0.interface}.allowedTCPPorts = [
+    metricsPort
+  ];
 
   # DOCKER-USER only exists once dockerd is up
   systemd.services.crowdsec-firewall-bouncer = {
