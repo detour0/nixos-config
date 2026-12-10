@@ -26,6 +26,7 @@ in
 
   machine = {
     type = "headless";
+    binaryCaches = [ ]; # no devenv here, so no cache beyond cache.nixos.org (profile.dev would add devenv's)
     bootloader.type = "dedicated";
   };
 

@@ -71,6 +71,11 @@ in
       features.vm.enable = cfg.vm.enable;
       features.openbaoClient.enable = cfg.openbao.enable;
       environment.variables.EDITOR = cfg.editor;
+      # devenv's own builds and its Python versions (languages.python.version)
+      machine.binaryCaches = lib.mkDefault [
+        "devenv"
+        "nixpkgs-python"
+      ];
 
       users.users = genAttrs cfg.users (_: {
         extraGroups = optional cfg.vm.enable "kvm" ++ optional (!cfg.containers.dockerRootless) "docker";

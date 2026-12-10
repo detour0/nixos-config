@@ -1,10 +1,32 @@
-{ inputs, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 let
   inherit (lib)
+    attrNames
     genAttrs
     mkOption
     types
     ;
+  # Binary caches a host may trust besides cache.nixos.org (machine.binaryCaches)
+  caches = {
+    devenv = {
+      url = "https://devenv.cachix.org";
+      key = "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw=";
+    };
+    nix-community = {
+      url = "https://nix-community.cachix.org";
+      key = "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=";
+    };
+    nixpkgs-python = {
+      url = "https://nixpkgs-python.cachix.org";
+      key = "nixpkgs-python.cachix.org-1:hxjI7pFxTyuTHn2NkvWCrAUcNZLNS3ZAvfYNuYifcEU=";
+    };
+  };
+  trusted = map (name: caches.${name}) config.machine.binaryCaches;
 in
 {
   imports = [
@@ -42,6 +64,15 @@ in
         description = "How many generations to keep in the boot menu.";
       };
     };
+
+    binaryCaches = mkOption {
+      type = types.listOf (types.enum (attrNames caches));
+      default = [ ];
+      description = ''
+        Binary caches this host trusts besides cache.nixos.org. A trusted cache can supply any store path the
+        host fetches, so list only what the host builds from (profile.dev adds devenv's).
+      '';
+    };
   };
 
   config = {
@@ -53,16 +84,8 @@ in
         "nix-command"
         "flakes"
       ];
-      extra-substituters = [
-        "https://devenv.cachix.org"
-        "https://nix-community.cachix.org"
-        "https://nixpkgs-python.cachix.org"
-      ];
-      extra-trusted-public-keys = [
-        "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
-        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-        "nixpkgs-python.cachix.org-1:hxjI7pFxTyuTHn2NkvWCrAUcNZLNS3ZAvfYNuYifcEU="
-      ];
+      extra-substituters = map (c: c.url) trusted;
+      extra-trusted-public-keys = map (c: c.key) trusted;
       # 500 MiB
       download-buffer-size = 524288000;
     };
