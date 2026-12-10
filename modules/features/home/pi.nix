@@ -1,0 +1,35 @@
+# pi (coding agent) with the vision-language model on machoke (modules/server/llm.nix) as its only custom model.
+# Only models.json is managed; pi writes auth.json, settings.json and its sessions next to it itself.
+{
+  pkgs,
+  inputs,
+  ...
+}:
+{
+  home.packages = [ pkgs.pi-coding-agent ];
+
+  home.file.".pi/agent/models.json".text = builtins.toJSON {
+    providers.machoke = {
+      # llama-server over NetBird; port = server.llm.port on machoke
+      baseUrl = "http://${inputs.nix-secrets.networking.machoke.netbirdIp}:8080/v1";
+      api = "openai-completions";
+      apiKey = "none"; # llama-server checks no key; pi lists only models with one
+      models = [
+        {
+          id = "visionpsy2-850m"; # llama-server's --alias
+          input = [
+            "text"
+            "image"
+          ];
+          contextWindow = 32768; # = ctx-size, one slot
+          maxTokens = 4096;
+          # Larger images cost thousands of tokens and only slow the GTX 1080 down
+          inputLimits.images.resize = {
+            maxWidth = 2048;
+            maxHeight = 2048;
+          };
+        }
+      ];
+    };
+  };
+}

@@ -71,6 +71,7 @@ in
       logcli.enable = true;
       grafanaMcp.enable = true;
       openbao.enable = true;
+      pi.enable = true;
       containers.enable = true;
     };
 

@@ -72,8 +72,9 @@ in
         mmproj = "${mmproj}";
         alias = "visionpsy2-850m";
         n-gpu-layers = 99; # every layer on the GPU
-        ctx-size = 16384; # shared by the slots
-        parallel = 2;
+        # One request at a time with the whole context: pi's system prompt and tools plus images need the room
+        ctx-size = 32768;
+        parallel = 1;
         metrics = true; # Prometheus format on /metrics
       };
     };

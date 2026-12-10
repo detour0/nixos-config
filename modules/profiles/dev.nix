@@ -47,6 +47,7 @@ in
     logcli.enable = mkEnableOption "logcli for the central logs on machoke (Grafana token GRAFANA_AGENT_TOKEN)";
     grafanaMcp.enable = mkEnableOption "mcp-grafana for AI agents (Grafana token GRAFANA_AGENT_TOKEN)";
     openbao.enable = mkEnableOption "bao CLI for the OpenBao on mrmime (BAO_ADDR, BAO_CACERT)";
+    pi.enable = mkEnableOption "pi coding agent with the vision-language model on machoke (server.llm)";
     containers.enable = mkEnableOption "rootful Docker (features.container); the profile's users join the docker group";
   };
 
@@ -101,6 +102,7 @@ in
       ++ optional cfg.fj.enable ../features/home/fj.nix
       ++ optional cfg.logcli.enable ../features/home/logcli.nix
       ++ optional cfg.grafanaMcp.enable ../features/home/grafana-mcp.nix
+      ++ optional cfg.pi.enable ../features/home/pi.nix
       ++ optional (cfg.editor == "nvim") ../features/home/nvim;
 
       home.packages = [
