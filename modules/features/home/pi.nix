@@ -6,10 +6,21 @@
   ...
 }:
 {
-  home.packages = [ pkgs.pi-coding-agent ];
+  # Starts pi without tools, AGENTS.md/CLAUDE.md files and skills, with only a short system prompt: the small model
+  # took pi's coding-agent prompt as its job and kept saying it couldn't open files. Subcommands get no flags.
+  home.packages = [
+    (pkgs.writeShellScriptBin "pi" ''
+      case "''${1-}" in
+        auth | config | install | list | mcp | remove | uninstall | update) exec ${pkgs.pi-coding-agent}/bin/pi "$@" ;;
+      esac
+      exec ${pkgs.pi-coding-agent}/bin/pi --no-tools --no-context-files --no-skills \
+        --system-prompt "You're a helpful and concise assistant." "$@"
+    '')
+  ];
 
   # Pasting an image (Ctrl+V) only puts its temp file's path into the prompt, and the small model garbles paths in
-  # read tool calls. This extension attaches every image file a prompt names to the message itself.
+  # read tool calls. This extension attaches every image file a prompt names to the message itself and leaves only
+  # the file name in the text.
   home.file.".pi/agent/extensions/attach-images.ts".source = ./pi-attach-images.ts;
 
   home.file.".pi/agent/models.json".text = builtins.toJSON {
