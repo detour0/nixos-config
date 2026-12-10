@@ -71,11 +71,7 @@ in
       logcli.enable = true;
       grafanaMcp.enable = true;
       openbao.enable = true;
-      containers = {
-        enable = true;
-        runtime = "docker";
-        dockerRootless = false;
-      };
+      containers.enable = true;
     };
 
     media = {

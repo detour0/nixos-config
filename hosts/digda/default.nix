@@ -63,11 +63,7 @@ in
     dev = {
       enable = true;
       users = [ keeper.name ];
-      containers = {
-        enable = true;
-        runtime = "docker";
-        dockerRootless = false;
-      };
+      containers.enable = true;
     };
   };
 

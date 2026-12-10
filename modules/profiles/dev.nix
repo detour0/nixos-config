@@ -47,27 +47,12 @@ in
     logcli.enable = mkEnableOption "logcli for the central logs on schiggi (Grafana token GRAFANA_AGENT_TOKEN)";
     grafanaMcp.enable = mkEnableOption "mcp-grafana for AI agents (Grafana token GRAFANA_AGENT_TOKEN)";
     openbao.enable = mkEnableOption "bao CLI for the OpenBao on mrmime (BAO_ADDR, BAO_CACERT)";
-    containers = {
-      enable = mkEnableOption "Install container runtime";
-      runtime = mkOption {
-        type = types.enum [
-          "docker"
-          "podman"
-          "both"
-        ];
-        default = "docker";
-        description = "Container runtime to enable";
-      };
-      dockerRootless = mkEnableOption "Rootful/Rootless Docker daemon";
-    };
+    containers.enable = mkEnableOption "rootful Docker (features.container); the profile's users join the docker group";
   };
 
   config = mkIf cfg.enable (mkMerge [
     {
-      features.container = {
-        inherit (cfg.containers) enable runtime;
-        rootless = cfg.containers.dockerRootless;
-      };
+      features.container.enable = cfg.containers.enable;
       features.vm.enable = cfg.vm.enable;
       features.openbaoClient.enable = cfg.openbao.enable;
       environment.variables.EDITOR = cfg.editor;
@@ -78,7 +63,7 @@ in
       ];
 
       users.users = genAttrs cfg.users (_: {
-        extraGroups = optional cfg.vm.enable "kvm" ++ optional (!cfg.containers.dockerRootless) "docker";
+        extraGroups = optional cfg.vm.enable "kvm" ++ optional cfg.containers.enable "docker";
       });
     }
 
