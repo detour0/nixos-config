@@ -1,4 +1,9 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 let
   inherit (config.myUsers) dt;
 in
@@ -16,6 +21,7 @@ in
     ../../modules/server/forgejo-runner.nix
     ../../modules/server/postgres.nix
     ../../modules/server/llm.nix
+    ../../modules/server/browser-lab-vm.nix
     ../../users/dt.nix
   ];
 
@@ -115,6 +121,24 @@ in
     storeSize = 40960;
     varSize = 40960;
   };
+
+  # The browser-lab microVM: an agent session lives in it (home repo notes/agent-browser-plan.md). Reaches crw and
+  # Forgejo only through the gateway, to schiggi's Traefik entrypoint vm-gateway (8444; a NetBird access policy
+  # allows machoke on schiggi's 8444). ssh in: <this host's NetBird IP>:2222 (a NetBird access policy for your
+  # devices on machoke's 2222).
+  server.browserLabVm = {
+    enable = true;
+    uplink = "enp0s31f6";
+    inbound.address = inputs.nix-secrets.networking.machoke.netbirdIp;
+    crwKeyFile = config.sops.secrets.browser_lab_crw_key.path;
+    forgejoTokenFile = config.sops.secrets.browser_lab_forgejo_token.path;
+  };
+  server.gateway.listeners.browser-lab.tls.routes = lib.genAttrs [
+    "crw.${inputs.nix-secrets.domain}"
+    "git.${inputs.nix-secrets.domain}"
+  ] (_: "${inputs.nix-secrets.networking.schiggi.netbirdIp}:8444");
+  sops.secrets.browser_lab_crw_key.restartUnits = [ "browser-lab-secrets.service" ];
+  sops.secrets.browser_lab_forgejo_token.restartUnits = [ "browser-lab-secrets.service" ];
 
   # PostgreSQL for schiggi's apps, reached as pg.fflaig.internal (NetBird custom zone, record -> this host's NetBird
   # IP). Over NetBird only; a NetBird access policy allows schiggi on 5432.

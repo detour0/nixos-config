@@ -212,6 +212,13 @@
       legacyPackages.x86_64-linux.tests.postgres = import ./tests/postgres.nix {
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
       };
+      legacyPackages.x86_64-linux.tests.gateway = import ./tests/gateway.nix {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
+      legacyPackages.x86_64-linux.tests.browser-lab-vm = import ./tests/browser-lab-vm.nix {
+        inherit inputs;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
       legacyPackages.x86_64-linux.tests.forgejo-runner-vm = import ./tests/forgejo-runner-vm.nix {
         inherit inputs;
         pkgs = nixpkgs.legacyPackages.x86_64-linux;

@@ -121,6 +121,23 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   guest: weekly `docker system prune --all`, Nix GC through `min-free`/`max-free`. Any branch's workflow can
   run code as root in the VM: put nothing in it beyond the runner's own token. Tests of the network filter: `just test forgejo-runner-vm`
   (Forgejo on the same host), `just test forgejo-runner-remote` (split across two hosts).
+  `gateway.nix` (`server.gateway.listeners.<name>`): nginx `stream` as the door for non-internet services, each listener
+  (address + interface, port opened there only) its own allowlist: `tls.routes` (SNI name -> upstream, TLS passthrough,
+  unknown names refused), `tcp`/`udp` (port -> upstream). One journal line per connection (tag `nginx_gateway`). SNI is
+  not the Host header: an upstream behind it must serve only those names itself (schiggi: Traefik entrypoint
+  `vm-gateway`, 8444). Test: `just test gateway`.
+  `browser-lab-vm.nix` (`server.browserLabVm`, machoke): microVM `browser-lab` (tap `vm-browser-lab`, 10.250.0.4/30, vsock
+  CID 4) where an agent session lives: user `agent` (uid 2000, sudo, Docker), Claude Code installed by `agent-init` on
+  first boot (native installer, `programs.nix-ld`), home repo cloned; `agent-start` pulls it on every start and opens the
+  tmux session `agent`. Out: the internet, plus crw and Forgejo only through the gateway (listener `browser-lab` on
+  10.250.0.5:443, routes set by the host). In: gateway listener `browser-lab-in` on the NetBird IP (2222 -> 22). Its chain
+  is in mangle PREROUTING (after conntrack, so replies to inbound connections pass), not raw like the runner's; new
+  outgoing connections are logged (`browser-lab-vm new:`). Secrets (crw key, Forgejo token, from sops via
+  `crwKeyFile`/`forgejoTokenFile`) are copied by `browser-lab-secrets` into `/run/browser-lab-secrets`, the VM's only
+  secret share. Git: `browser-lab-git.nix` rewrites every ssh form of the `forgejo` alias to HTTPS with the token, so
+  flake inputs `git+ssh://forgejo/...` work too. Volumes: `/home` kept, `/var` and the store overlay wiped by
+  `sudo browser-lab-wipe`. `restartIfChanged = false`: a deploy keeps the agent's sessions; restart
+  `microvm@browser-lab` by hand. Test: `just test browser-lab-vm`.
 - `modules/features/home/voxtype.nix` (`profile.desktop.dictation`): voxtype dictation from the `voxtype` flake input
   (pinned to a release tag, bumped by hand) with its home-manager module and user service; the Parakeet model is
   fetched into the store. The hold-to-talk `bindsym` pair is in `dotfiles/sway/config`.
