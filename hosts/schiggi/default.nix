@@ -48,6 +48,8 @@ in
     ];
     # The Docker stacks reach postgres on the host
     clients = [ "172.16.0.0/12" ];
+    # Scraped by the Prometheus on machoke (its NetBird access policy allows machoke on 9187)
+    exporterAddress = inputs.nix-secrets.networking.schiggi.netbirdIp;
   };
   networking.firewall.trustedInterfaces = [
     "docker0"
