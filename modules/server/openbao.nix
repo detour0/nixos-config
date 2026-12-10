@@ -62,7 +62,7 @@ in
           node_id = host;
         };
         listener = {
-          # Metrics without a token, for the Prometheus on schiggi
+          # Metrics without a token, for Prometheus (machoke has no scrape job for it yet)
           netbird = {
             type = "tcp";
             address = "${cfg.listenAddress}:${toString port}";

@@ -32,7 +32,7 @@ in
       inherit (cfg) listenAddress port;
     };
 
-    # NetBird only; a NetBird access policy limits it to schiggi
+    # NetBird only; a NetBird access policy limits it to machoke
     networking.firewall.interfaces.${config.services.netbird.clients.wt0.interface}.allowedTCPPorts = [
       cfg.port
     ];

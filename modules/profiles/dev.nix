@@ -44,7 +44,7 @@ in
     };
     ask.enable = mkEnableOption "ask CLI (research answers with sources, ~/workspace/ask)";
     fj.enable = mkEnableOption "fj (forgejo-cli); AI agents use it with their own Forgejo token";
-    logcli.enable = mkEnableOption "logcli for the central logs on schiggi (Grafana token GRAFANA_AGENT_TOKEN)";
+    logcli.enable = mkEnableOption "logcli for the central logs on machoke (Grafana token GRAFANA_AGENT_TOKEN)";
     grafanaMcp.enable = mkEnableOption "mcp-grafana for AI agents (Grafana token GRAFANA_AGENT_TOKEN)";
     openbao.enable = mkEnableOption "bao CLI for the OpenBao on mrmime (BAO_ADDR, BAO_CACERT)";
     containers.enable = mkEnableOption "rootful Docker (features.container); the profile's users join the docker group";

@@ -43,7 +43,7 @@ in
 
   features.netbird.enable = true;
 
-  # Metrics for the Prometheus on schiggi
+  # Metrics for the Prometheus on machoke
   server.nodeExporter = {
     enable = true;
     listenAddress = inputs.nix-secrets.networking.digda.netbirdIp;

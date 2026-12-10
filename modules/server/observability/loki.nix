@@ -27,7 +27,7 @@ in
           path_prefix = "/var/lib/loki";
           replication_factor = 1;
           ring.kvstore.store = "inmemory";
-          # Else guessed from eth0/en0, which schiggi doesn't have
+          # Else guessed from eth0/en0, which machoke doesn't have
           instance_addr = "127.0.0.1";
         };
 
