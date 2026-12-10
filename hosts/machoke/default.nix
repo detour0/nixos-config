@@ -15,6 +15,7 @@ in
     ../../modules/server/alloy.nix
     ../../modules/server/forgejo-runner.nix
     ../../modules/server/postgres.nix
+    ../../modules/server/llm.nix
     ../../users/dt.nix
   ];
 
@@ -43,6 +44,23 @@ in
   ];
 
   services.journald.settings.Journal.Storage = "persistent";
+
+  # Builds here (deploy-rs builds on the host) use 2 of the 4 threads each, so a long one leaves room for the rest
+  nix.settings.cores = 2;
+
+  # GTX 1080 (Pascal): the 580 branch is the last driver with it, and only the closed kernel module supports it.
+  # videoDrivers loads the driver (and blacklists nouveau) also without a display server.
+  services.xserver.videoDrivers = [ "nvidia" ];
+  hardware.graphics.enable = true;
+  hardware.nvidia = {
+    package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
+    open = false;
+    nvidiaPersistenced = true; # keeps the GPU initialised between requests
+    nvidiaSettings = false; # GUI tool, headless
+  };
+
+  # VisionPsy2 on the GPU, over NetBird (modules/server/llm.nix)
+  server.llm.listenAddress = inputs.nix-secrets.networking.machoke.netbirdIp;
 
   features.netbird.enable = true;
 

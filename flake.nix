@@ -9,6 +9,9 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     # Forgejo only (modules/server/forgejo.nix). Fixed rev: bumped by hand, never by `nix flake update`.
     nixpkgs-forgejo.url = "github:nixos/nixpkgs/3457b69ac4aba6d9ea9a743370af160fb502db29";
+    # llama.cpp with CUDA only (modules/server/llm.nix). Fixed rev: no public cache has that build, every new rev
+    # compiles it again (hours). Bump it by hand, then build it as described there.
+    nixpkgs-llama.url = "github:nixos/nixpkgs/dd3cfcafd3168dacca0c76edcb40f60247041ade";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
