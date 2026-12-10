@@ -69,8 +69,8 @@ in
       mode = "0440";
     };
 
-    # listenAddress can be the NetBird IP, which exists only once wt0 is up: the host needs
-    # net.ipv4.ip_nonlocal_bind (hosts/schiggi), as for forgejo (modules/server/forgejo.nix).
+    # listenAddress can be the NetBird IP, which exists only once wt0 is up: features.netbird sets
+    # net.ipv4.ip_nonlocal_bind, as for forgejo (modules/server/forgejo.nix).
 
     services.grafana = {
       enable = true;

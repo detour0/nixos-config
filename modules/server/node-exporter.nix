@@ -32,15 +32,6 @@ in
       inherit (cfg) listenAddress port;
     };
 
-    # The NetBird IP exists only once the NetBird interface is up; the host must let the exporter bind to it
-    # before that. Set by the host, not here: it's host-wide and other services rely on it too.
-    assertions = [
-      {
-        assertion = toString (config.boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" or 0) == "1";
-        message = "server.nodeExporter listens on ${cfg.listenAddress} (NetBird), which may not exist yet at boot: set boot.kernel.sysctl.\"net.ipv4.ip_nonlocal_bind\" = 1 in this host's config.";
-      }
-    ];
-
     # NetBird only; a NetBird access policy limits it to schiggi
     networking.firewall.interfaces.${config.services.netbird.clients.wt0.interface}.allowedTCPPorts = [
       cfg.port

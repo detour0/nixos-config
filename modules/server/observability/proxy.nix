@@ -50,13 +50,6 @@ in
   };
 
   config = lib.mkIf (obs.enable && cfg.listenAddress != null) {
-    assertions = [
-      {
-        assertion = toString (config.boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" or 0) == "1";
-        message = "server.observability.proxy listens on ${cfg.listenAddress} (NetBird), which may not exist yet at boot: set boot.kernel.sysctl.\"net.ipv4.ip_nonlocal_bind\" = 1 in this host's config.";
-      }
-    ];
-
     sops.secrets = {
       loki_read_token = { };
       loki_write_token = { };

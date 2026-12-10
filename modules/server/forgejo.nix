@@ -204,6 +204,6 @@ in
 
     # listenAddress can be the NetBird IP, which exists only once wt0 is up. If Forgejo starts first,
     # the bind fails but the process keeps running without listening, so systemd never notices.
-    # The host must allow binding to it early: net.ipv4.ip_nonlocal_bind (hosts/schiggi).
+    # Binding it early works through net.ipv4.ip_nonlocal_bind, which features.netbird sets.
   };
 }

@@ -34,9 +34,6 @@ in
     enable = true;
     setupKeyFile = config.sops.secrets.nb_server_setup_key.path;
   };
-  # Services bind to the NetBird IP (Forgejo, Grafana, Docker ports). At boot they can start before
-  # wt0 has its address. Allow binding to an address that isn't up yet; the socket works as soon as wt0 gets it.
-  boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
 
   server.postgres = {
     user = dt.name;

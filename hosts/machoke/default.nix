@@ -46,9 +46,6 @@ in
 
   features.netbird.enable = true;
 
-  # Services that listen on the NetBird IP bind it before nb-wt0 is up (node exporter, observability proxy)
-  boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
-
   # Scraped by the local Prometheus
   server.nodeExporter = {
     enable = true;

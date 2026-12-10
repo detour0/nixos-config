@@ -128,14 +128,6 @@ in
 
     # On the NetBird IP: same pattern as server.nodeExporter
     (mkIf (cfg.listenAddress != null) {
-      # The NetBird IP exists only once the NetBird interface is up; the host must let Postgres bind to it before that
-      assertions = [
-        {
-          assertion = toString (config.boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" or 0) == "1";
-          message = "server.postgres listens on ${cfg.listenAddress} (NetBird), which may not exist yet at boot: set boot.kernel.sysctl.\"net.ipv4.ip_nonlocal_bind\" = 1 in this host's config.";
-        }
-      ];
-
       # NetBird only; a NetBird access policy limits it to the client hosts
       networking.firewall.interfaces.${cfg.interface}.allowedTCPPorts = [ pg.settings.port ];
     })
