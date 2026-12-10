@@ -206,7 +206,8 @@ in
     virtualisation.oci-containers.backend = mkIf docker "docker";
     virtualisation.oci-containers.containers = mkIf docker {
       docker-log-proxy = {
-        image = "wollomatic/socket-proxy:1.14.0";
+        # Pinned by digest (the multi-arch index): a tag can be pushed again, and this container holds the root socket
+        image = "wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045";
         user = "65534:${toString config.ids.gids.docker}";
         volumes = [
           "/var/run/docker.sock:/var/run/docker.sock:ro"
