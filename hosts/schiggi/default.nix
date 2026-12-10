@@ -66,7 +66,8 @@ in
     mode = "register";
     secret = config.sops.secrets.forgejo_runner_nix.path;
   };
-  sops.secrets.forgejo_runner_nix = { };
+  # A rotated secret registers again (the register unit is a oneshot that otherwise stays done)
+  sops.secrets.forgejo_runner_nix.restartUnits = [ "forgejo-runner-nix-register.service" ];
 
   server.jellyfin = {
     enable = true;
