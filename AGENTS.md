@@ -118,8 +118,6 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   (nixpkgs master's recipe bumped; used in `modules/profiles/media.nix`), to drop once nixpkgs ships it.
 - `dotfiles/`, `assets/`: raw config files and wallpapers.
 
-`.old/`: retired hosts, modules and dotfiles, wired into nothing. Ignore it: don't read, use or edit it.
-
 ## Adding things
 
 - Package or program for a user: the fitting profile's `mkProfileHome cfg { ... }` block (see
