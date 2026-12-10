@@ -5,7 +5,8 @@ set -uo pipefail
 . "$HOOKS_LIB/../checks/nix.sh"
 devshell
 
-# nixos-config only: IPs and keys come from nix-secrets, never inline. Loopback, 0.0.0.0, public DNS, CIDR ranges,
+# nixos-config only: IPs and keys come from nix-secrets, never inline. Loopback, 0.0.0.0, public DNS, CIDR ranges
+# (/0 to /31; a /32 is one host),
 # the RFC 5737 test ranges and the runner VM's private link (10.250.0.0/30) are fine.
 check_inline_values() {
   local f hits
@@ -13,7 +14,7 @@ check_inline_values() {
     hits=$(added_lines "$f" | grep -E 'ssh-(ed25519|rsa|ecdsa)[^ ]* AAAA|-----BEGIN|AGE-SECRET-KEY-|age1[0-9a-z]{58}')
     [ -z "$hits" ] || fail inline-key "$f adds a key inline" "put it in nix-secrets and use inputs.nix-secrets.<...>"
     hits=$(added_lines "$f" | grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}(/[0-9]+)?' |
-      grep -vE '/[0-9]+$|^(127\.|0\.0\.0\.0$|1\.1\.1\.1$|9\.9\.9\.9$|10\.250\.0\.[0-3]$|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.)' | paste -sd ' ')
+      grep -vE '/([0-9]|[12][0-9]|3[01])$|^(127\.|0\.0\.0\.0$|1\.1\.1\.1$|9\.9\.9\.9$|10\.250\.0\.[0-3]$|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.)' | paste -sd ' ')
     [ -z "$hits" ] || fail inline-ip "$f adds an IP inline: $hits" "put it in nix-secrets and use inputs.nix-secrets.<...>"
   done
 }
