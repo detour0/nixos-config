@@ -8,6 +8,10 @@
 {
   home.packages = [ pkgs.pi-coding-agent ];
 
+  # Pasting an image (Ctrl+V) only puts its temp file's path into the prompt, and the small model garbles paths in
+  # read tool calls. This extension attaches every image file a prompt names to the message itself.
+  home.file.".pi/agent/extensions/attach-images.ts".source = ./pi-attach-images.ts;
+
   home.file.".pi/agent/models.json".text = builtins.toJSON {
     providers.machoke = {
       # llama-server over NetBird; port = server.llm.port on machoke
