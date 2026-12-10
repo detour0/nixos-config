@@ -77,8 +77,14 @@ in
         metrics = true; # Prometheus format on /metrics
       };
     };
-    # The CUDA driver library reads /proc/driver/nvidia, which ProcSubset = "pid" hides
-    systemd.services.llama-cpp.serviceConfig.ProcSubset = lib.mkForce "all";
+    systemd.services.llama-cpp = {
+      # Without a GPU llama-server falls back to the CPU instead of failing. At boot it raced the driver (loaded a
+      # second later); nvidia-persistenced (hardware.nvidia.nvidiaPersistenced) only runs once the driver is up.
+      after = [ "nvidia-persistenced.service" ];
+      wants = [ "nvidia-persistenced.service" ];
+      # The CUDA driver library reads /proc/driver/nvidia, which ProcSubset = "pid" hides
+      serviceConfig.ProcSubset = lib.mkForce "all";
+    };
 
     networking.firewall.interfaces.${cfg.interface}.allowedTCPPorts = [ cfg.port ];
   };
