@@ -73,12 +73,15 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   `passwords.<role>` (sops file) is set by the bootstrap step `postgres` (psql reads the file, the session logs no statements).
   New clusters use the builtin locale (`initdbArgs`). Test: `just test postgres`.
   `llm.nix` (`server.llm`, imported by machoke, which sets the NVIDIA driver `legacy_580` itself): llama.cpp's
-  `llama-server` (upstream `services.llama-cpp`) on the GPU with VisionPsy2-850M (fetchurl, pinned commit) on
-  `listenAddress` (NetBird IP):8080, the port open on `nb-wt0` only. llama-cpp with CUDA 12 for sm_61 comes from the
-  `nixpkgs-llama` input, pinned to a fixed rev: no public cache has it, so each bump compiles it again (hours).
+  `llama-server` (upstream `services.llama-cpp`) on the GPU in router mode on `listenAddress` (NetBird IP):8080, the port
+  open on `nb-wt0` only. Models aren't in Nix: GGUF files copied by hand into `modelsDir` (`/var/lib/llm-models`, owned by
+  `modelsOwner`; a vision model in a subdirectory with its `mmproj-*.gguf`), then `systemctl restart llama-cpp`; one
+  model on the GPU at a time (`models-max = 1`), named after its file or subdirectory. llama-cpp with CUDA 12 for sm_61
+  comes from the `nixpkgs-llama` input, pinned to a fixed rev: no public cache has it, so each bump compiles it again (hours).
   Build it off the host (e.g. nixbuild.net) and `nix copy` it to machoke before deploying; machoke's own builds use
   `nix.settings.cores = 2`. Client: `profile.dev.pi` (`features/home/pi.nix`, shaundi) installs the pi coding agent with
-  only this model in `~/.pi/agent/models.json` (provider `machoke`); pi writes the rest of that directory itself.
+  only `visionpsy2-850m` (the subdirectory of that name in `modelsDir`) in `~/.pi/agent/models.json` (provider
+  `machoke`); pi writes the rest of that directory itself.
   Rootful Docker with resolved (`features/container.nix`): containers use the host's resolved through a stub listener on docker0
   (Docker's default 172.17.0.1, `bip` pinned), so they resolve NetBird names too.
   `jellyfin.nix` (`server.jellyfin`) is imported by schiggi directly: `pkgsUnstable.jellyfin`, unpinned on purpose, so back up

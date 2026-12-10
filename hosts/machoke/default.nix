@@ -59,8 +59,11 @@ in
     nvidiaSettings = false; # GUI tool, headless
   };
 
-  # VisionPsy2 on the GPU, over NetBird (modules/server/llm.nix)
-  server.llm.listenAddress = inputs.nix-secrets.networking.machoke.netbirdIp;
+  # llama-server on the GPU, over NetBird (modules/server/llm.nix); dt copies models into /var/lib/llm-models
+  server.llm = {
+    listenAddress = inputs.nix-secrets.networking.machoke.netbirdIp;
+    modelsOwner = dt.name;
+  };
 
   features.netbird.enable = true;
 

@@ -1,5 +1,8 @@
-# llama.cpp's llama-server on the host's NVIDIA GPU (CUDA): one vision-language model, OpenAI-compatible API
-# (/v1/chat/completions, images as data URLs) on listenAddress, the port open on `interface` only.
+# llama.cpp's llama-server on the host's NVIDIA GPU (CUDA) in router mode: OpenAI-compatible API (/v1/chat/completions,
+# images as data URLs) and web UI on listenAddress, the port open on `interface` only. Models are not in Nix: GGUF files
+# copied by hand into modelsDir (owned by modelsOwner), one model on the GPU at a time, loaded on first request. A model
+# with several files (a vision model with its mmproj-*.gguf, shards) goes into a subdirectory; the model's name is the
+# file name without .gguf or the subdirectory name. The server reads modelsDir at start: restart llama-cpp after adding.
 # No switch: the host imports it. The host sets the driver (hardware.nvidia) itself.
 {
   config,
@@ -30,15 +33,6 @@ let
     }).overrideAttrs
       { doCheck = false; };
 
-  # VisionPsy2-850M (Apache-2.0), Q8_0 (about lossless) plus its vision projector, pinned to a commit
-  hf =
-    name: hash:
-    pkgs.fetchurl {
-      url = "https://huggingface.co/qvac/VisionPsy2-850M-GGUF/resolve/b5bc085688ccfa7000829ebfdc23dee970940b05/${name}";
-      inherit hash;
-    };
-  model = hf "VisionPsy2-850M-q8_0.gguf" "sha256-ICwVRYhsz6hSbXyevoPbSM1W2f8AqbK3DtrTOZ7uu00=";
-  mmproj = hf "mmproj-VisionPsy2-850M-q8.gguf" "sha256-+4DxzSS8FLNZzBnlUHvNJ7ACtSv4Lv6eKBD+1DXLxdg=";
 in
 {
   options.server.llm = {
@@ -51,6 +45,17 @@ in
       type = types.port;
       default = 8080;
       description = "Port of the API, opened on `interface`.";
+    };
+
+    modelsDir = mkOption {
+      type = types.str;
+      default = "/var/lib/llm-models";
+      description = "Directory llama-server finds its GGUF models in; on the system drive, so a reinstall empties it.";
+    };
+
+    modelsOwner = mkOption {
+      type = types.str;
+      description = "User who owns modelsDir and copies models into it (llama-server only reads it).";
     };
 
     interface = mkOption {
@@ -68,9 +73,9 @@ in
       settings = {
         host = cfg.listenAddress;
         inherit (cfg) port;
-        model = "${model}";
-        mmproj = "${mmproj}";
-        alias = "visionpsy2-850m";
+        models-dir = cfg.modelsDir;
+        models-max = 1; # 8 GB GTX 1080: loading a model unloads the last one
+        # Every model inherits these
         n-gpu-layers = 99; # every layer on the GPU
         # One request at a time with the whole context: pi's system prompt and tools plus images need the room
         ctx-size = 32768;
@@ -86,6 +91,8 @@ in
       # The CUDA driver library reads /proc/driver/nvidia, which ProcSubset = "pid" hides
       serviceConfig.ProcSubset = lib.mkForce "all";
     };
+
+    systemd.tmpfiles.rules = [ "d ${cfg.modelsDir} 0755 ${cfg.modelsOwner} users -" ];
 
     networking.firewall.interfaces.${cfg.interface}.allowedTCPPorts = [ cfg.port ];
   };

@@ -31,7 +31,7 @@
       apiKey = "none"; # llama-server checks no key; pi lists only models with one
       models = [
         {
-          id = "visionpsy2-850m"; # llama-server's --alias
+          id = "visionpsy2-850m"; # its subdirectory in server.llm.modelsDir
           input = [
             "text"
             "image"
