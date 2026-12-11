@@ -238,11 +238,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796685114,
-        "narHash": "sha256-oMXwAev9aPYOyOrLoGWiGLpUcmQAQ+gnoOx7mN7bv8Q=",
+        "lastModified": 1797025467,
+        "narHash": "sha256-FwZjWARBl8gLnBMHX62uWaJ4tSr6VTGRf0SFw/Q6AEU=",
         "ref": "refs/heads/main",
-        "rev": "bd0c00293a5aa8426009007e1ea7a2ff5de34d2e",
-        "revCount": 55,
+        "rev": "055e85d34b97058f6ef877455a39386c4c74817d",
+        "revCount": 58,
         "type": "git",
         "url": "ssh://forgejo/homelab/nix-secrets.git"
       },

@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
   sops = {
-    defaultSopsFile = "${inputs.nix-secrets}/server.yaml";
+    defaultSopsFile = "${inputs.nix-secrets}/secrets/server.yaml";
 
     secrets = {
       dt_password.neededForUsers = true;

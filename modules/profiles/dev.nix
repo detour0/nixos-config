@@ -71,7 +71,7 @@ in
     (mkIf cfg.ask.enable {
       # The ask CLI's token (= the server's ASK_API_TOKEN), read through server.token_file (features/home/ask.nix)
       sops.secrets.ASK_API_TOKEN = {
-        sopsFile = "${inputs.nix-secrets}/admin.yaml";
+        sopsFile = "${inputs.nix-secrets}/secrets/admin.yaml";
         owner = head cfg.users;
       };
     })
@@ -79,7 +79,7 @@ in
     (mkIf cfg.fj.enable {
       # The agent's Forgejo API token (user claude), read by the fj wrapper (features/home/fj.nix)
       sops.secrets.FORGEJO_API_AGENT_TOKEN = {
-        sopsFile = "${inputs.nix-secrets}/admin.yaml";
+        sopsFile = "${inputs.nix-secrets}/secrets/admin.yaml";
         owner = head cfg.users;
       };
     })
@@ -88,7 +88,7 @@ in
       # The agents' Grafana service account token (Editor), read by the logcli and mcp-grafana wrappers
       # (features/home/logcli.nix, grafana-mcp.nix)
       sops.secrets.GRAFANA_AGENT_TOKEN = {
-        sopsFile = "${inputs.nix-secrets}/admin.yaml";
+        sopsFile = "${inputs.nix-secrets}/secrets/admin.yaml";
         owner = head cfg.users;
       };
     })

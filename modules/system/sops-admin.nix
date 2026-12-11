@@ -10,7 +10,7 @@ let
 in
 {
   sops = {
-    defaultSopsFile = "${inputs.nix-secrets}/admin.yaml";
+    defaultSopsFile = "${inputs.nix-secrets}/secrets/admin.yaml";
 
     secrets = {
       dt_password.neededForUsers = true;
