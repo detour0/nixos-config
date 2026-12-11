@@ -130,6 +130,11 @@ in
     enable = true;
     uplink = "enp0s31f6";
     inbound.address = inputs.nix-secrets.networking.machoke.netbirdIp;
+    # You, and Claude Code on shaundi (its agent key): ssh browser-lab
+    sshKeys = [
+      inputs.nix-secrets.users.dt.sshPub
+      inputs.nix-secrets.agents.claude.sshPub
+    ];
     crwKeyFile = config.sops.secrets.browser_lab_crw_token.path;
     # The agents' Forgejo token (user claude), the same as shaundi's
     forgejoTokenFile = config.sops.secrets.forgejo_api_agent_token.path;

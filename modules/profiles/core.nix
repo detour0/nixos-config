@@ -166,6 +166,7 @@ in
               "mrmime.dt"
               "machoke"
               "machoke.dt"
+              "browser-lab"
             ];
           in
           {
@@ -237,6 +238,13 @@ in
             "machoke.dt" = {
               HostName = machoke.netbirdIp;
               User = "dt";
+              identityFile = key "dt";
+            };
+            # The browser-lab microVM on machoke (server.browserLabVm): the gateway forwards 2222 to its sshd
+            "browser-lab" = {
+              HostName = machoke.netbirdIp;
+              Port = 2222;
+              User = "agent";
               identityFile = key "dt";
             };
           };
