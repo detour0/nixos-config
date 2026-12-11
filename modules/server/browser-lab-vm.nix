@@ -1,7 +1,7 @@
 # The browser-lab microVM (server.browserLabVm): an agent session lives in it and works on its own (Claude Code with
 # --dangerously-skip-permissions, sudo and Docker inside the VM). Plan: home repo notes/agent-browser-plan.md.
 #   Out: the internet, plus crw and Forgejo through the gateway (server.gateway, TLS passthrough by SNI to schiggi's
-#        vm-gateway entrypoint). Nothing else on this host, the LAN or NetBird.
+#        frontend-gateway entrypoint). Nothing else on this host, the LAN or NetBird.
 #   In:  ports from this host's NetBird IP into the VM through the gateway (tcp/udp), ssh to start with.
 #   Kept: /home (the agent, repo clones, ~/.claude). Wipeable: /var (Docker), the Nix store overlay.
 #   Secrets (crw key, Forgejo token) in a directory of their own, shared read-only; nothing of the host's /run/secrets.
@@ -365,12 +365,13 @@ in
     };
     forgejoTokenFile = mkOption {
       type = types.str;
-      description = "File with the API token of the VM's own Forgejo user; copied into the VM's share.";
+      description = "File with the API token of forgejoUser; copied into the VM's share.";
     };
     forgejoUser = mkOption {
       type = types.str;
-      default = "browser-lab";
-      description = "The VM's Forgejo user (git over HTTPS, fj).";
+      default = inputs.nix-secrets.agents.claude.name;
+      defaultText = "the agents' Forgejo user (nix-secrets agents.claude)";
+      description = "Forgejo user of forgejoTokenFile's token (git over HTTPS, fj).";
     };
     sshKeys = mkOption {
       type = types.listOf types.str;

@@ -125,7 +125,7 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   (address + interface, port opened there only) its own allowlist: `tls.routes` (SNI name -> upstream, TLS passthrough,
   unknown names refused), `tcp`/`udp` (port -> upstream). One journal line per connection (tag `nginx_gateway`). SNI is
   not the Host header: an upstream behind it must serve only those names itself (schiggi: Traefik entrypoint
-  `vm-gateway`, 8444). Test: `just test gateway`.
+  `frontend-gateway`, 8444). Test: `just test gateway`.
   `browser-lab-vm.nix` (`server.browserLabVm`, machoke): microVM `browser-lab` (tap `vm-browser-lab`, 10.250.0.4/30, vsock
   CID 4) where an agent session lives: user `agent` (uid 2000, sudo, Docker), Claude Code installed by `agent-init` on
   first boot (native installer, `programs.nix-ld`), home repo cloned; `agent-start` pulls it on every start and opens the

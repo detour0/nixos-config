@@ -123,7 +123,7 @@ in
   };
 
   # The browser-lab microVM: an agent session lives in it (home repo notes/agent-browser-plan.md). Reaches crw and
-  # Forgejo only through the gateway, to schiggi's Traefik entrypoint vm-gateway (8444; a NetBird access policy
+  # Forgejo only through the gateway, to schiggi's Traefik entrypoint frontend-gateway (8444; a NetBird access policy
   # allows machoke on schiggi's 8444). ssh in: <this host's NetBird IP>:2222 (a NetBird access policy for your
   # devices on machoke's 2222).
   server.browserLabVm = {
@@ -131,6 +131,7 @@ in
     uplink = "enp0s31f6";
     inbound.address = inputs.nix-secrets.networking.machoke.netbirdIp;
     crwKeyFile = config.sops.secrets.browser_lab_crw_token.path;
+    # The agents' Forgejo token (user claude), the same as shaundi's
     forgejoTokenFile = config.sops.secrets.forgejo_api_agent_token.path;
   };
   server.gateway.listeners.browser-lab.tls.routes = lib.genAttrs [

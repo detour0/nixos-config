@@ -31,6 +31,7 @@ pkgs.testers.runNixOSTest {
     nix-secrets = {
       inherit domain;
       users.dt.sshPub = pub ./keys/dt.pub;
+      agents.claude.name = "claude";
       networking.machoke.browserLab = link;
     };
   };
@@ -54,7 +55,7 @@ pkgs.testers.runNixOSTest {
         crwKeyFile = "${pkgs.writeText "crw" "crw-test-key"}";
         forgejoTokenFile = "${pkgs.writeText "token" "forgejo-test-token"}";
       };
-      # "schiggi": Traefik's vm-gateway entrypoint on the lan node
+      # "schiggi": Traefik's frontend-gateway entrypoint on the lan node
       server.gateway.listeners.browser-lab.tls.routes."crw.${domain}" =
         "${nodes.lan.networking.primaryIPAddress}:8444";
       # The namespace replaces the VM: no guest is built or started

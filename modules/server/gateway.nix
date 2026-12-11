@@ -1,7 +1,7 @@
 # The gateway (server.gateway): nginx `stream` as the door for non-internet services, one listener per address.
 # Each listener has its own allowlist; anything not listed is refused.
 #   tls: TLS passthrough by SNI (ssl_preread). An unknown name goes to a closed port (connection refused).
-#        The upstream must itself serve only those names (schiggi's Traefik: the vm-gateway entrypoint):
+#        The upstream must itself serve only those names (schiggi's Traefik: the frontend-gateway entrypoint):
 #        the HTTP Host header inside the stream is out of nginx's sight.
 #   tcp/udp: a plain port forward, e.g. from the NetBird IP into a microVM.
 # Logs: one line per connection (client, SNI, upstream, bytes, status) in the journal, tag nginx_gateway.
