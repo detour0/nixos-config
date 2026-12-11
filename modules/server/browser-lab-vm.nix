@@ -218,7 +218,11 @@ let
       # The native Claude Code binary (installed by agent-init, updates itself) is a generic Linux binary
       programs.nix-ld.enable = true;
       programs.direnv.enable = true;
-      programs.tmux.enable = true;
+      programs.tmux = {
+        enable = true;
+        # One socket for agent-start (a service, no XDG_RUNTIME_DIR) and ssh logins: /tmp/tmux-2000, not /run/user
+        secureSocket = false;
+      };
       programs.git = {
         enable = true;
         config = gitConfig;
