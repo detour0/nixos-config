@@ -130,15 +130,15 @@ in
     enable = true;
     uplink = "enp0s31f6";
     inbound.address = inputs.nix-secrets.networking.machoke.netbirdIp;
-    crwKeyFile = config.sops.secrets.browser_lab_crw_key.path;
-    forgejoTokenFile = config.sops.secrets.browser_lab_forgejo_token.path;
+    crwKeyFile = config.sops.secrets.browser_lab_crw_token.path;
+    forgejoTokenFile = config.sops.secrets.forgejo_api_agent_token.path;
   };
   server.gateway.listeners.browser-lab.tls.routes = lib.genAttrs [
     "crw.${inputs.nix-secrets.domain}"
     "git.${inputs.nix-secrets.domain}"
   ] (_: "${inputs.nix-secrets.networking.schiggi.netbirdIp}:8444");
-  sops.secrets.browser_lab_crw_key.restartUnits = [ "browser-lab-secrets.service" ];
-  sops.secrets.browser_lab_forgejo_token.restartUnits = [ "browser-lab-secrets.service" ];
+  sops.secrets.browser_lab_crw_token.restartUnits = [ "browser-lab-secrets.service" ];
+  sops.secrets.forgejo_api_agent_token.restartUnits = [ "browser-lab-secrets.service" ];
 
   # PostgreSQL for schiggi's apps, reached as pg.fflaig.internal (NetBird custom zone, record -> this host's NetBird
   # IP). Over NetBird only; a NetBird access policy allows schiggi on 5432.
