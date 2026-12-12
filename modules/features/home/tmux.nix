@@ -2,6 +2,15 @@
 let
   powerkit = pkgs.callPackage ../../../pkgs/tmux-powerkit/package.nix { src = inputs.tmux-powerkit; };
   inherit (pkgs) fd fzf sesh;
+  # Its first start copies init.example.tmux out of the store, so read-only, and every menu build after
+  # that fails to overwrite it (Permission denied): the menu never gets bound. Make the copy writable.
+  which-key = pkgs.tmuxPlugins.tmux-which-key.overrideAttrs (old: {
+    postPatch = old.postPatch + ''
+      substituteInPlace plugin.sh.tmux --replace-fail \
+        'cp "$plugin_dir/init.example.tmux" "$init_file"' \
+        'cp "$plugin_dir/init.example.tmux" "$init_file" && chmod u+w "$init_file"'
+    '';
+  });
   # Its Neovim half is in nvim/default.nix
   smart-splits =
     (pkgs.callPackage ../../../pkgs/smart-splits-backend-tmux/package.nix {
@@ -61,6 +70,12 @@ in
             # Without it, resurrect creates ~/.tmux/resurrect
             set -g @resurrect-dir '~/.local/share/tmux/resurrect'
           '';
+        }
+        {
+          # prefix Space: a menu of tmux commands. Its config.yaml comes from Nix (xdg.configFile below);
+          # with XDG on, the plugin builds its menu into ~/.local/share instead of its read-only store directory.
+          plugin = which-key;
+          extraConfig = "set -g @tmux-which-key-xdg-enable 1";
         }
         {
           # Last: it hooks its autosave (every 15 minutes) into status-right, which the theme sets.
@@ -128,6 +143,14 @@ in
       '';
     };
   };
+
+  # Upstream's example menu, with its reload entry pointed at home-manager's tmux.conf
+  xdg.configFile."tmux/plugins/tmux-which-key/config.yaml".source =
+    pkgs.runCommand "tmux-which-key-config.yaml" { }
+      ''
+        substitute ${which-key}/share/tmux-plugins/tmux-which-key/config.example.yaml $out \
+          --replace-fail 'source-file $HOME/.tmux.conf' 'source-file $HOME/.config/tmux/tmux.conf'
+      '';
 
   # sesh records the directories it opens in zoxide (no zoxide shell hook: cd stays as it is)
   home.packages = [
