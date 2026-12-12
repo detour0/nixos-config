@@ -23,7 +23,7 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
 - Never inline secrets, IPs or keys, and never print decrypted values. They come from
   `inputs.nix-secrets.<...>` (plain values) or sops (`config.sops.secrets.<name>.path`).
 - `nix flake update [input]` only when asked.
-- Commit only when asked. Style: `feat: …` / `fix: …`, lowercase, comma-separated summary.
+- Commit and push verified steps on the task branch (home repo `AGENTS.md`, "Working across repos"). Style: `feat: …` / `fix: …`, lowercase, comma-separated summary.
 - `git add` new files before building: a flake only sees git-tracked files, so an untracked file "does not exist".
 
 ## Layout
