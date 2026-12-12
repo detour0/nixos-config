@@ -50,11 +50,24 @@ return {
 					projects = { "~/.claude" },
 				},
 			},
+			-- Tab/S-Tab move through the list, C-j/C-k select (swapped from the defaults)
 			win = {
 				input = {
 					keys = {
 						-- Close straight from insert mode, not only from normal mode
 						["<Esc>"] = { "close", mode = { "n", "i" } },
+						["<Tab>"] = { "list_down", mode = { "i", "n" } },
+						["<S-Tab>"] = { "list_up", mode = { "i", "n" } },
+						["<c-j>"] = { "select_and_next", mode = { "i", "n" } },
+						["<c-k>"] = { "select_and_prev", mode = { "i", "n" } },
+					},
+				},
+				list = {
+					keys = {
+						["<Tab>"] = "list_down",
+						["<S-Tab>"] = "list_up",
+						["<c-j>"] = { "select_and_next", mode = { "n", "x" } },
+						["<c-k>"] = { "select_and_prev", mode = { "n", "x" } },
 					},
 				},
 			},
