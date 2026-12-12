@@ -32,6 +32,8 @@ let
     "general.autoScroll" = true;
     # Unload background tabs when the system runs low on memory (they reload when selected)
     "browser.tabs.unloadOnLowMemory" = true;
+    # Ctrl+Tab / Ctrl+Shift+Tab go to the next / previous tab, not the recently used one
+    "browser.ctrlTab.sortByRecentlyUsed" = false;
 
     /**
       **************************************************************************
