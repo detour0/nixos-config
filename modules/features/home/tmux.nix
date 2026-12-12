@@ -1,4 +1,7 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
+let
+  powerkit = pkgs.callPackage ../../../pkgs/tmux-powerkit/package.nix { src = inputs.tmux-powerkit; };
+in
 {
   programs = {
     tmux = {
@@ -13,9 +16,14 @@
       plugins = with pkgs.tmuxPlugins; [
         sensible
         {
-          # Read when the plugin loads, so it must come before it (extraConfig below runs after the plugins)
-          plugin = power-theme;
-          extraConfig = "set -g @tmux_power_theme 'forest'";
+          # Plugin options are read when the plugin loads, so they go in its own extraConfig
+          # (the extraConfig below runs after the plugins)
+          plugin = powerkit;
+          extraConfig = ''
+            set -g @powerkit_theme 'everforest'
+            set -g @powerkit_theme_variant 'dark-hard'
+            set -g @powerkit_plugins 'git,hostname,ssh'
+          '';
         }
         yank
       ];

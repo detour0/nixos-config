@@ -4,7 +4,7 @@
     enable = true;
     enableZshIntegration = true;
     settings = {
-      palette = "catppuccin_mocha";
+      palette = "everforest_dark_hard";
       add_newline = false;
       format = lib.concatStrings [
         "$all"
@@ -27,34 +27,40 @@
         style_user = "bright-white bold";
         style_root = "bright-red bold";
       };
+      # Everforest dark, hard background (Neovim: everforest_background = "hard"). The ANSI names
+      # (red, green, ...) are mapped too, so every module that styles with them follows the palette.
       palettes = {
-        catppuccin_mocha = {
-          rosewater = "#f5e0dc";
-          flamingo = "#f2cdcd";
-          pink = "#f5c2e7";
-          mauve = "#cba6f7";
-          red = "#f38ba8";
-          maroon = "#eba0ac";
-          peach = "#fab387";
-          yellow = "#f9e2af";
-          green = "#a6e3a1";
-          teal = "#94e2d5";
-          sky = "#89dceb";
-          sapphire = "#74c7ec";
-          blue = "#89b4fa";
-          lavender = "#b4befe";
-          text = "#cdd6f4";
-          subtext1 = "#bac2de";
-          subtext0 = "#a6adc8";
-          overlay2 = "#9399b2";
-          overlay1 = "#7f849c";
-          overlay0 = "#6c7086";
-          surface2 = "#585b70";
-          surface1 = "#45475a";
-          surface0 = "#313244";
-          base = "#1e1e2e";
-          mantle = "#181825";
-          crust = "#11111b";
+        everforest_dark_hard = {
+          bg_dim = "#1e2326";
+          bg0 = "#272e33";
+          bg1 = "#2e383c";
+          bg2 = "#374145";
+          bg3 = "#414b50";
+          bg4 = "#495156";
+          bg5 = "#4f5b58";
+          fg = "#d3c6aa";
+          red = "#e67e80";
+          orange = "#e69875";
+          yellow = "#dbbc7f";
+          green = "#a7c080";
+          aqua = "#83c092";
+          blue = "#7fbbb3";
+          purple = "#d699b6";
+          grey0 = "#7a8478";
+          grey1 = "#859289";
+          grey2 = "#9da9a0";
+          # ANSI names used by starship's default styles
+          black = "#272e33";
+          white = "#d3c6aa";
+          cyan = "#83c092";
+          bright-black = "#7a8478";
+          bright-red = "#e67e80";
+          bright-green = "#a7c080";
+          bright-yellow = "#dbbc7f";
+          bright-blue = "#7fbbb3";
+          bright-purple = "#d699b6";
+          bright-cyan = "#83c092";
+          bright-white = "#d3c6aa";
         };
       };
     };

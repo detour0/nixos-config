@@ -51,6 +51,11 @@
       url = "github:peteonrails/voxtype/v1.3.1";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    # tmux status bar (modules/features/home/tmux.nix). Follows main: `nix flake update` moves it.
+    tmux-powerkit = {
+      url = "github:fabioluciano/tmux-powerkit";
+      flake = false;
+    };
   };
 
   outputs =
