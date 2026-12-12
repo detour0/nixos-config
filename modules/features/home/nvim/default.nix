@@ -92,6 +92,7 @@ in
       smart-splits-nvim
       smart-splits-backend-tmux
       flash-nvim
+      vim-obsession
       plenary-nvim
       yazi-nvim
       trouble-nvim
@@ -149,6 +150,9 @@ in
 
   # lazy.nvim reads the pack from the store, so Neovim must not find a second copy on its packpath
   xdg.dataFile."nvim/site/pack/hm".enable = lib.mkForce false;
+
+  # vim-obsession writes Session.vim into the directory it was started in
+  programs.git.ignores = [ "Session.vim" ];
 
   xdg.configFile."nvim/.markdownlint-cli2.jsonc".source = ./config/markdownlint-cli2.jsonc;
 

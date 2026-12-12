@@ -1,6 +1,7 @@
 { inputs, pkgs, ... }:
 let
   powerkit = pkgs.callPackage ../../../pkgs/tmux-powerkit/package.nix { src = inputs.tmux-powerkit; };
+  inherit (pkgs) fd fzf sesh;
   # Its Neovim half is in nvim/default.nix
   smart-splits =
     (pkgs.callPackage ../../../pkgs/smart-splits-backend-tmux/package.nix {
@@ -48,6 +49,25 @@ in
         }
         # prefix Tab: fuzzy-pick a word, path or URL from the pane (scrollback included), copy or insert it
         extrakto
+        {
+          # prefix C-s saves the sessions, prefix C-r restores them. Neovim comes back from the
+          # Session.vim that vim-obsession keeps (:Obsess). Home-manager's nvim is a wrapper whose command
+          # line is a store path, so match any command containing nvim and restore it as plain nvim.
+          plugin = resurrect;
+          extraConfig = ''
+            set -g @resurrect-strategy-nvim 'session'
+            set -g @resurrect-processes '"~nvim->nvim"'
+            set -g @resurrect-capture-pane-contents 'on'
+            # Without it, resurrect creates ~/.tmux/resurrect
+            set -g @resurrect-dir '~/.local/share/tmux/resurrect'
+          '';
+        }
+        {
+          # Last: it hooks its autosave (every 15 minutes) into status-right, which the theme sets.
+          # Restores the last save when the tmux server starts.
+          plugin = continuum;
+          extraConfig = "set -g @continuum-restore 'on'";
+        }
       ];
 
       extraConfig = ''
@@ -85,10 +105,33 @@ in
         bind -r K resize-pane -U 3
         bind -r L resize-pane -R 3
 
+        # prefix T: pick a session, an existing tmux session, a sesh config, a zoxide dir, or (^f) a
+        # directory under ~/workspace (worktrees included); sesh opens or attaches it
+        bind-key T run-shell "${sesh}/bin/sesh connect \"$(
+          ${sesh}/bin/sesh list --icons | ${fzf}/bin/fzf --tmux 80%,70% \
+            --no-sort --ansi --border-label ' sesh ' --prompt '⚡  ' \
+            --header '  ^a all ^t tmux ^g configs ^x zoxide ^d tmux kill ^f find' \
+            --bind 'tab:down,btab:up' \
+            --bind 'ctrl-a:change-prompt(⚡  )+reload(${sesh}/bin/sesh list --icons)' \
+            --bind 'ctrl-t:change-prompt(🪟  )+reload(${sesh}/bin/sesh list --icons -t)' \
+            --bind 'ctrl-g:change-prompt(⚙️  )+reload(${sesh}/bin/sesh list --icons -c)' \
+            --bind 'ctrl-x:change-prompt(📁  )+reload(${sesh}/bin/sesh list --icons -z)' \
+            --bind 'ctrl-f:change-prompt(🔎  )+reload(${fd}/bin/fd -H -d 3 -t d -E .git . ~/workspace)' \
+            --bind 'ctrl-d:execute(tmux kill-session -t {2..})+change-prompt(⚡  )+reload(${sesh}/bin/sesh list --icons)' \
+            --preview-window 'right:55%' \
+            --preview '${sesh}/bin/sesh preview {}'
+        )\""
+
         # Move the current window left or right, repeatable
         bind -r < swap-window -d -t -1
         bind -r > swap-window -d -t +1
       '';
     };
   };
+
+  # sesh records the directories it opens in zoxide (no zoxide shell hook: cd stays as it is)
+  home.packages = [
+    pkgs.sesh
+    pkgs.zoxide
+  ];
 }
