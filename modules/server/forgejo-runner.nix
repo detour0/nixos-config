@@ -246,6 +246,8 @@ let
         optionalAttrs (mode == "local" || (mode == "run" && inst.vm)) { "${unit}-secret" = secretUnit; }
         // optionalAttrs (mode != "run") {
           # Registers the runner (or updates its name and scope: idempotent) through the Forgejo CLI.
+          # --keep-labels: the runner sets its labels itself (Declare, only when it starts); without it, every
+          # rerun (any switch that changes this unit, e.g. a nixpkgs bump) sets them to [""] and no job matches.
           # Retries forever, e.g. until the org named in scope exists.
           "${unit}-register" = {
             description = "Forgejo runner ${name}: register with Forgejo";
@@ -257,6 +259,7 @@ let
             restartTriggers = [
               inst.id
               inst.scope
+              inst.runnerName
             ];
             path = [ fjCfg.package ];
             startLimitIntervalSec = 0;
@@ -273,7 +276,8 @@ let
               ${checkId "\"$CREDENTIALS_DIRECTORY/secret\""}
               ${forgejoCli} \
                 forgejo-cli actions register --name ${escapeShellArg inst.runnerName} \
-                --scope ${escapeShellArg inst.scope} --secret-file "$CREDENTIALS_DIRECTORY/secret" >/dev/null
+                --scope ${escapeShellArg inst.scope} --secret-file "$CREDENTIALS_DIRECTORY/secret" \
+                --keep-labels >/dev/null
               echo "runner ${inst.runnerName}: registered (scope: ${
                 if inst.scope == "" then "instance" else inst.scope
               })"

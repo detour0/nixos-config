@@ -122,6 +122,14 @@ pkgs.testers.runNixOSTest {
       forgejo.wait_for_unit("forgejo-runner-nix-register.service")
       forgejo.wait_for_unit("nginx.service")
       inet.wait_for_unit("nginx.service")
+
+      # A rerun of the register unit (e.g. a switch that changes its unit file) keeps the labels the runner
+      # declared: set them as Declare would, register again, they must still be there
+      psql = "runuser -u forgejo -- psql -X -qtA -d forgejo -c "
+      forgejo.succeed(psql + "\"UPDATE action_runner SET agent_labels = '[\\\"nix\\\",\\\"docker\\\"]' WHERE name = 'nix'\"")
+      forgejo.succeed("systemctl restart forgejo-runner-nix-register.service")
+      labels = forgejo.succeed(psql + "\"SELECT agent_labels FROM action_runner WHERE name = 'nix'\"").strip()
+      assert labels == '["nix","docker"]', f"register dropped the declared labels: {labels}"
       inet.succeed("ip addr add ${inet}/24 dev eth1")
 
       # The runner side has no register unit; it copies the secret for the VM's share
