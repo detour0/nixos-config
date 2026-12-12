@@ -20,6 +20,11 @@ in
   machine = {
     type = "headless";
     bootloader.type = "dedicated";
+    gc = {
+      # 128 GB disk: GC during builds starts below 2 GiB free and stops at 8 GiB
+      minFree = 2 * 1024 * 1024 * 1024;
+      maxFree = 8 * 1024 * 1024 * 1024;
+    };
   };
 
   services.journald.settings.Journal.Storage = "persistent";

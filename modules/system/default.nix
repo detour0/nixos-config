@@ -35,6 +35,7 @@ in
     ./boot.nix
     ./bootstrap.nix
     ./fonts.nix
+    ./gc.nix
   ];
 
   options.machine = {

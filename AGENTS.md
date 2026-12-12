@@ -37,7 +37,8 @@ public keys for root, for nixos-anywhere. `nix build .#nixosConfigurations.insta
   profile with `users = [ dt.name ];`.
 - `lib/default.nix`: helpers merged into `lib`: `mkProfileOptions`, `mkProfileHome`.
 - `modules/system/`: baseline for every host (`machine.type`, `machine.bootloader.*`, locale, nix
-  settings, sops-nix, the user manager) and the per-role sops modules. `bootstrap.nix` collects
+  settings, `gc.nix` with `machine.gc.*`: weekly `nh clean` that rewrites the boot entries after, weekly store optimise,
+  `min-free`/`max-free`, sops-nix, the user manager) and the per-role sops modules. `bootstrap.nix` collects
   `bootstrap.steps.<name>` (user, `after`, `runtimeInputs`, `credentials`, script) from the modules into `/etc/bootstrap`,
   which the user runs by hand after a fresh install (`sudo /etc/bootstrap [step...]`, `--list`). Every step must be
   idempotent. Each step runs as a transient `systemd-run` service: no caller PATH (only coreutils and its
