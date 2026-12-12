@@ -1,6 +1,11 @@
 { inputs, pkgs, ... }:
 let
   powerkit = pkgs.callPackage ../../../pkgs/tmux-powerkit/package.nix { src = inputs.tmux-powerkit; };
+  # Its Neovim half is in nvim/default.nix
+  smart-splits =
+    (pkgs.callPackage ../../../pkgs/smart-splits-backend-tmux/package.nix {
+      src = inputs.smart-splits-backend-tmux;
+    }).tmux;
 in
 {
   programs = {
@@ -26,6 +31,23 @@ in
           '';
         }
         yank
+        {
+          # Alt+hjkl moves between tmux panes and Neovim windows, Alt+arrows resizes (keys in nvim's smart-splits.lua)
+          plugin = smart-splits;
+          extraConfig = ''
+            set -g @smart-splits_at_edge 'wrap'
+            set -g @smart-splits_move_left_key 'M-h'
+            set -g @smart-splits_move_down_key 'M-j'
+            set -g @smart-splits_move_up_key 'M-k'
+            set -g @smart-splits_move_right_key 'M-l'
+            set -g @smart-splits_resize_left_key 'M-Left'
+            set -g @smart-splits_resize_down_key 'M-Down'
+            set -g @smart-splits_resize_up_key 'M-Up'
+            set -g @smart-splits_resize_right_key 'M-Right'
+          '';
+        }
+        # prefix Tab: fuzzy-pick a word, path or URL from the pane (scrollback included), copy or insert it
+        extrakto
       ];
 
       extraConfig = ''
@@ -56,6 +78,12 @@ in
         bind % split-window -h -c "#{pane_current_path}"
         bind | split-window -h -c "#{pane_current_path}"
         bind - split-window -v -c "#{pane_current_path}"
+
+        # Resize the pane, repeatable
+        bind -r H resize-pane -L 3
+        bind -r J resize-pane -D 3
+        bind -r K resize-pane -U 3
+        bind -r L resize-pane -R 3
 
         # Move the current window left or right, repeatable
         bind -r < swap-window -d -t -1

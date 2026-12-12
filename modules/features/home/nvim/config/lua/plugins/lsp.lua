@@ -15,7 +15,7 @@ local servers = {
 }
 
 -- Buffer-local keymaps, on top of Neovim's defaults (grn rename, gra code action, grr references,
--- gri implementation, grt type definition, gO document symbols, K hover)
+-- gri implementation, grt type definition, gO document symbols, K hover, <C-s> signature help in insert mode)
 local function on_attach(args)
 	local function map(lhs, rhs, desc)
 		v.keymap.set("n", lhs, rhs, { buffer = args.buf, desc = "LSP: " .. desc })
@@ -24,7 +24,6 @@ local function on_attach(args)
 	map("gd", v.lsp.buf.definition, "[G]oto [D]efinition")
 	map("gD", v.lsp.buf.declaration, "[G]oto [D]eclaration")
 	map("<leader>D", v.lsp.buf.type_definition, "Type [D]efinition")
-	map("<C-k>", v.lsp.buf.signature_help, "Signature Documentation")
 
 	map("<leader>ds", function()
 		Snacks.picker.lsp_symbols()

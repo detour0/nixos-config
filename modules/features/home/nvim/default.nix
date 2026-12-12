@@ -1,6 +1,7 @@
 # Nix installs every plugin and tool, lazy.nvim only loads the plugins (https://nixalted.com/lazynvim-nixos.html)
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -8,6 +9,11 @@
 let
   # The plugins below as home-manager packs them: one directory per plugin
   pack = "${config.xdg.dataFile."nvim/site/pack/hm".source}/start";
+  # Its tmux half is in ../tmux.nix
+  smart-splits-backend-tmux =
+    (pkgs.callPackage ../../../../pkgs/smart-splits-backend-tmux/package.nix {
+      src = inputs.smart-splits-backend-tmux;
+    }).nvim;
 in
 {
   programs.neovim = {
@@ -83,6 +89,9 @@ in
       which-key-nvim
 
       # navigation
+      smart-splits-nvim
+      smart-splits-backend-tmux
+      flash-nvim
       plenary-nvim
       yazi-nvim
       trouble-nvim

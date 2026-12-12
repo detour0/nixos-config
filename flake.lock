@@ -395,9 +395,26 @@
         "nixpkgs-forgejo": "nixpkgs-forgejo",
         "nixpkgs-llama": "nixpkgs-llama",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "smart-splits-backend-tmux": "smart-splits-backend-tmux",
         "sops-nix": "sops-nix",
         "tmux-powerkit": "tmux-powerkit",
         "voxtype": "voxtype"
+      }
+    },
+    "smart-splits-backend-tmux": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1790943526,
+        "narHash": "sha256-RcJdM6wFHZOEOK+cXVIT10anktqGgIilPmojFpdY+4g=",
+        "owner": "smart-splits-nvim",
+        "repo": "backend-tmux",
+        "rev": "9e9e6aa9b3eb7a8d3896a993611622ac97abff52",
+        "type": "github"
+      },
+      "original": {
+        "owner": "smart-splits-nvim",
+        "repo": "backend-tmux",
+        "type": "github"
       }
     },
     "sops-nix": {

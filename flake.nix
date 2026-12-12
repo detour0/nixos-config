@@ -56,6 +56,12 @@
       url = "github:fabioluciano/tmux-powerkit";
       flake = false;
     };
+    # smart-splits.nvim's tmux backend, Neovim and tmux halves (pkgs/smart-splits-backend-tmux).
+    # Follows main: `nix flake update` moves it.
+    smart-splits-backend-tmux = {
+      url = "github:smart-splits-nvim/backend-tmux";
+      flake = false;
+    };
   };
 
   outputs =
