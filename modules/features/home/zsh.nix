@@ -88,8 +88,6 @@
         # Keybindings
         bindkey "^p" history-search-backward
         bindkey "^n" history-search-forward
-        # Ctrl+Backspace (terminals send ^H) deletes the word before the cursor, as in Neovim
-        bindkey "^H" backward-kill-word
       ''
     ];
 
